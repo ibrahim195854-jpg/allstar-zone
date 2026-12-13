@@ -5,6 +5,7 @@ function renderChrome(){
   document.documentElement.dir="ltr";
   document.title="AllStar Zone — NBA scores & standings";
   [].forEach.call(document.querySelectorAll("[data-i18n]"),function(e){e.textContent=t(e.getAttribute("data-i18n"))});
+  var _pill=document.getElementById("livePill");if(_pill)_pill.title=t("liveTitle");
   document.getElementById("brandSub").textContent=t("brandSub");
   document.getElementById("tabGames").textContent=t("games");
   document.getElementById("tabStand").textContent=t("standings");
