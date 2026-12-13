@@ -106,8 +106,9 @@ export function buildStatic(snapshot) {
     }
     return `<details class="pv"><summary>Preview</summary>${row(A)}${row(H)}<div class="pvmet">${met}</div></details>`;
   }
-  const PCOLS = [['MIN', 'min'], ['PTS', 'pts'], ['REB', 'reb'], ['AST', 'ast'], ['STL', 'stl'],
-    ['BLK', 'blk'], ['TO', 'to'], ['FG', 'fg'], ['3P', 'tp'], ['FT', 'ft'], ['+/-', 'pm']];
+  /* the five columns a phone shows first; the rest are a swipe away */
+  const PCOLS = [['MIN', 'min'], ['PTS', 'pts'], ['REB', 'reb'], ['AST', 'ast'], ['TO', 'to'],
+    ['STL', 'stl'], ['BLK', 'blk'], ['FG', 'fg'], ['3P', 'tp'], ['FT', 'ft'], ['+/-', 'pm']];
   function ptab(team, rows) {
     if (!rows || !rows.length) return '';
     const cell = v => {
@@ -234,7 +235,8 @@ export function buildStatic(snapshot) {
     };
     let meta;
     if (live) {
-      meta = `<span class="gtime">${esc('Q' + g.period)}<i>${esc(g.clock)}</i></span><span class="gtv live" data-i18n="live">Live</span>`;
+      meta = `<span class="gscore live">${esc(a && a.score != null ? a.score : '-')}<em>-</em>${esc(h && h.score != null ? h.score : '-')}</span>` +
+        `<span class="gtv live">${esc('Q' + g.period + (g.clock && g.clock !== '0.0' ? ' ' + g.clock : ''))} \u00b7 <span data-i18n="live">Live</span></span>`;
     } else if (done) {
       meta = `<span class="gscore">${esc(a && a.score != null ? a.score : '-')}<em>-</em>${esc(h && h.score != null ? h.score : '-')}</span><span class="gtv">Final</span>`;
     } else {
@@ -337,7 +339,9 @@ export function buildStatic(snapshot) {
   function followBlock() {
     let body;
     if (!follTeams.length) {
-      body = '<div class="fempty">No teams followed yet. Open a team from Standings and tap the star to keep its games here.</div>';
+      /* one line, not an empty card */
+      return '<div class="follhint"><span class="fstar">&#9733;</span>' +
+        '<span data-i18n="follHint">Follow a team to pin its games</span></div>';
     } else {
       const rows = follTeams.map(ab => {
         const o = byAbbr[ab];

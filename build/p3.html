@@ -15,6 +15,8 @@ function renderChrome(){
   document.getElementById("mDay").textContent=t("modeDay");
   document.getElementById("mPast").textContent=t("modePast");
   document.getElementById("mUpcoming").textContent=t("modeUpcoming");
+  var _m2=[["mDay2","modeDay"],["mPast2","modePast"],["mUpcoming2","modeUpcoming"]];
+  for(var _i=0;_i<_m2.length;_i++){var _b=document.getElementById(_m2[_i][0]);if(_b)_b.textContent=t(_m2[_i][1])}
   document.getElementById("srcNote").textContent=t("src");
   document.getElementById("tzNote").textContent=tzNoteText();
   var gamesView=(state.view==="games"||state.view==="season");
@@ -30,9 +32,12 @@ function renderChrome(){
     document.getElementById("statsSub").textContent=t("statsNote");
   }
   ["day","past","upcoming"].forEach(function(m){
-    var b=document.getElementById("m"+m.charAt(0).toUpperCase()+m.slice(1));
-    if(b)b.classList.toggle("on",state.mode===m);
+    var cap=m.charAt(0).toUpperCase()+m.slice(1);
+    var b=document.getElementById("m"+cap);if(b)b.classList.toggle("on",state.mode===m);
+    var b2=document.getElementById("m"+cap+"2");if(b2)b2.classList.toggle("on",state.mode===m);
   });
+  var vg=document.getElementById("viewGames");
+  if(vg)vg.classList.toggle("seasontop",state.mode!=="day");
   document.getElementById("dayWrap").hidden=state.mode!=="day";
   document.getElementById("seasonWrap").hidden=state.mode==="day";
   renderStrip();
@@ -77,7 +82,8 @@ function renderStrip(){
     }
   }
   var cap=document.getElementById("dateCap");
-  if(cap)cap.textContent=fmtDay(state.date)+" \u00b7 "+tzNoteText();
+  /* the zone note lives in the footer on phones, where the caption line is shared with the mode links */
+  if(cap)cap.innerHTML=esc(fmtDay(state.date))+'<span class="cap-tz"> \u00b7 '+esc(tzNoteText())+'</span>';
   var day=state.sbCache[localKey(state.date)];
   var n=day&&day.games?day.games.filter(function(g){return g.state==="in"}).length:0;
   var pill=document.getElementById("livePill"),num=document.getElementById("liveN");
@@ -88,10 +94,15 @@ function renderFollowing(){
   var lb=document.getElementById("follLabel");if(lb)lb.textContent=t("following");
   var el=document.getElementById("follBody");if(!el)return;
   var list=followed(),st=state.stand;
+  var wrap=document.getElementById("follWrap"),hint=document.getElementById("follHint");
   if(!list.length){
-    el.innerHTML='<div class="fempty">'+esc(t("follEmpty"))+'</div>';
+    /* nothing followed: one line instead of an empty card taking the best space */
+    if(wrap){wrap.hidden=true;wrap.style.display="none"}
+    if(hint){hint.hidden=false;hint.style.display="flex"}
     return;
   }
+  if(wrap){wrap.hidden=false;wrap.style.display=""}
+  if(hint){hint.hidden=true;hint.style.display="none"}
   var html=list.map(function(ab){
     var e=null;
     if(st)["east","west"].forEach(function(k){(st[k]||[]).forEach(function(x){if(x.abbr===ab&&!e)e=x})});
@@ -139,7 +150,9 @@ function cardInner(g){
       logoHTML(x.abbr,"glogo")+'<span class="gname">'+tlink(x.id,x.abbr,esc(teamName(x.abbr)))+"</span></div>";
   }
   if(live){
-    meta='<span class="gtime">'+esc((g.period>4?t("ot"):"Q"+g.period))+'<i>'+esc(g.clock)+"</i></span>"+'<span class="gtv live">'+esc(t("live"))+'</span>';
+    /* the score is why anyone looks at a live card: put it where the final score sits */
+    meta='<span class="gscore live">'+esc(a&&a.score!=null?a.score:"-")+'<em>-</em>'+esc(h&&h.score!=null?h.score:"-")+'</span>'+
+      '<span class="gtv live">'+esc((g.period>4?t("ot"):"Q"+g.period))+(g.clock&&g.clock!=="0.0"?" "+esc(g.clock):"")+' \u00b7 '+esc(t("live"))+'</span>';
   }else if(done){
     meta='<span class="gscore">'+esc(a&&a.score!=null?a.score:"-")+'<em>-</em>'+esc(h&&h.score!=null?h.score:"-")+"</span>"+'<span class="gtv">'+esc(t("final"))+'</span>';
   }else{
@@ -759,8 +772,9 @@ function boxCardHTML(gid,sum,live,withId){
     });
     return out;
   }
-  var PCOLS=[["MIN","min"],["PTS","pts"],["REB","reb"],["AST","ast"],["STL","stl"],["BLK","blk"],
-    ["TO","to"],["FG","fg"],["3P","tp"],["FT","ft"],["+/-","pm"]];
+  /* the five columns a phone shows first; the rest are a swipe away */
+  var PCOLS=[["MIN","min"],["PTS","pts"],["REB","reb"],["AST","ast"],["TO","to"],["STL","stl"],
+    ["BLK","blk"],["FG","fg"],["3P","tp"],["FT","ft"],["+/-","pm"]];
   function ptabHTML(t){
     var rows=playerRows(t.abbr);
     if(!rows.length)return "";
@@ -961,8 +975,12 @@ function boot(){
   document.getElementById("tabGames").onclick=function(){setView("games")};
   document.getElementById("tabStand").onclick=function(){setView("standings")};
   document.getElementById("tabTeams").onclick=function(){setView("teams")};
-  document.getElementById("modeBar").addEventListener("click",function(e){
+  /* the phone caption line carries a second copy of the mode switch */
+  var modeClick=function(e){
     var b=e.target.closest("[data-mode]");if(b)setMode(b.getAttribute("data-mode"));
+  };
+  ["modeBar","modeBarInline"].forEach(function(id){
+    var el=document.getElementById(id);if(el)el.addEventListener("click",modeClick);
   });
   document.getElementById("monthBar").addEventListener("click",function(e){
     var b=e.target.closest("[data-month]");if(!b)return;

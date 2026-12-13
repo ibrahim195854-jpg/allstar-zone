@@ -652,7 +652,7 @@ details.gm>summary::marker{content:""}
 .ptwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ptab td.z{color:var(--tx3)}
 @media(max-width:519px){
-  .ptscroll:after{content:"";position:absolute;top:0;right:0;bottom:0;width:16px;pointer-events:none;
+  .ptscroll:after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;
     background:linear-gradient(90deg,rgba(18,25,36,0),rgba(18,25,36,.85))}
   .ptab{min-width:404px;font-size:11.5px}
   .ptab th,.ptab td{padding:5px 3px}
@@ -750,9 +750,31 @@ html.js #viewGames .hubrail{margin-top:14px}
 .railcard .fname{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .railcard .fnext{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--tx3);white-space:nowrap}
 
+/* ================= the three fixes ================= */
+/* on phones the mode switch sits on the date caption line, so the strip keeps its width */
+.caprow{display:flex;align-items:center;gap:8px}
+.caprow .dcap{flex:1 1 auto;min-width:0}
+.modebar.mbi{display:none}
+/* one line where the empty following card used to be */
+.follhint{display:flex;align-items:center;gap:7px;color:var(--tx3);font-size:12.5px;font-weight:600;
+  padding:4px 2px 0;margin:0}
+.follhint .fstar{color:var(--acc);font-size:12px}
+@media(max-width:640px){
+  #viewGames .modebar:not(.mbi){display:none}
+  #viewGames.seasontop .modebar:not(.mbi){display:flex}
+  #viewGames .modebar.mbi{display:flex;flex:0 0 auto;gap:10px;margin:7px 0 0;padding:0;
+    background:none;border:0;box-shadow:none}
+  #viewGames .modebar.mbi button{flex:0 0 auto;padding:0;border:0;border-radius:0;background:none;
+    box-shadow:none;font-size:11.5px;font-weight:700;color:var(--tx3)}
+  #viewGames .modebar.mbi button.on{background:none;color:var(--acc);box-shadow:none}
+  #viewGames .modebar.mbi #mDay2{display:none}
+  .caprow .dcap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .caprow .cap-tz{display:none}
+}
 /* ================= realapp-style shell ================= */
 .shellrail{display:none}
 @media(min-width:1024px){
+  .tabs{display:none}
   .shellrail{display:flex;position:fixed;left:0;top:0;bottom:0;width:80px;z-index:70;flex-direction:column;
     align-items:center;gap:4px;padding:12px 0;background:#0a1017;border-right:1px solid var(--line)}
   header,.tabs{max-width:none}
