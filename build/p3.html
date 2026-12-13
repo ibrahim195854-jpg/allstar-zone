@@ -60,7 +60,10 @@ function renderStrip(){
   for(i=-6;i<=6;i++){
     var k=shiftKey(base,i), d=keyDate(k);
     var lab=new Intl.DateTimeFormat(loc(),{day:"numeric",month:"short",timeZone:TZ_LOCAL}).format(d);
-    html+='<button class="dc'+(k===sel?" on":"")+'" data-day="'+esc(d.toISOString())+'">'+esc(lab)+"</button>";
+    /* a day the schedule knows has no games reads as plain dim text, not a chip */
+    var sd=(SNAPSHOT&&SNAPSHOT.days)||{}, empty=sd.hasOwnProperty(k)&&(!sd[k]||!sd[k].length);
+    var cb=state.sbCache[k];if(cb&&cb.games)empty=cb.games.length===0;
+    html+='<button class="dc'+(k===sel?" on":"")+(empty?" off":"")+'" data-day="'+esc(d.toISOString())+'">'+esc(lab)+"</button>";
   }
   if(el.getAttribute("data-sig")!==html){
     el.innerHTML=html;el.setAttribute("data-sig",html);
@@ -165,7 +168,7 @@ function gameCard(g){
   var inner=cardInner(g),cls="gcard"+(g.state==="in"?" live":"");
   if(g.state==="pre")return '<div class="'+cls+'"><div class="gsum">'+inner+"</div></div>";
   return '<details class="'+cls+'"><summary class="gsum">'+inner+"</summary>"+
-    '<div class="gmbox"><a class="gback" href="#todaySec">&#8249; Games</a><div class="livebox" data-livebox="'+esc(g.id)+'"></div></div></details>';
+    '<div class="gmbox"><a class="gback" href="#todaySec">&#8249; '+esc(t("games"))+'</a><div class="livebox" data-livebox="'+esc(g.id)+'"></div></div></details>';
 }
 function leagueCard(games){
   return '<details class="lcard lwrap" open><summary class="lhead"><span class="lgname">NBA</span>'+
@@ -202,8 +205,20 @@ function renderGames(){
     var u=document.getElementById("goUpcoming");if(u)u.onclick=function(){setMode("upcoming")};
     renderDayNext();return;
   }
+  /* a redraw (language switch, refresh) must not close the box the reader has open */
+  var openIds=[].map.call(el.querySelectorAll("details.gcard[open]"),function(d){
+    var lb=d.querySelector("[data-livebox]");return lb?lb.getAttribute("data-livebox"):"";
+  }).filter(Boolean);
+  var keepY=window.scrollY;
   el.innerHTML=leagueCard(data.games);
   fillCachedBoxes();
+  if(openIds.length){
+    openIds.forEach(function(id){
+      var lb=el.querySelector('[data-livebox="'+id+'"]');
+      var d=lb?lb.closest("details"):null;if(d)d.open=true;
+    });
+    window.scrollTo(0,keepY);
+  }
   renderStrip();
   renderFollowing();
 }
@@ -331,14 +346,18 @@ function renderStandings(){
   var rows=st[state.conf]||[];
   var h='<div class="hd"><span class="n">'+esc(t("hdN"))+'</span><span>'+esc(t("hdTeam"))+"</span>"+
     '<span class="num">'+esc(t("hdW"))+'</span><span class="num">'+esc(t("hdL"))+"</span>"+
-    '<span class="num">'+esc(t("hdPct"))+'</span><span class="num">'+esc(t("hdGb"))+"</span></div>";
+    '<span class="num">'+esc(t("hdPct"))+'</span><span class="num">'+esc(t("hdGb"))+"</span>"+
+    '<span class="num">'+esc(t("hdStreak"))+"</span></div>";
   rows.forEach(function(e){
     var cls="rw"+(e.seed<=6?" playoff":(e.seed<=10?" playin":""));
     h+='<div class="'+cls+'" data-team="'+esc(e.id)+'" data-abbr="'+esc(e.abbr)+'">'+
       '<span class="n">'+e.seed+"</span>"+
       '<span class="tm">'+logoHTML(e.abbr)+'<span>'+esc(teamName(e.abbr))+"</span></span>"+
       '<span class="num mono">'+esc(e.w)+'</span><span class="num mono">'+esc(e.l)+"</span>"+
-      '<span class="num pct mono">'+esc(e.pct)+'</span><span class="num mono">'+esc(e.gb)+"</span></div>";
+      '<span class="num pct mono">'+esc(e.pct)+'</span><span class="num mono">'+esc(e.gb)+"</span>"+
+      '<span class="num mono stk">'+esc(streakTxt(e.streak))+"</span></div>";
+    if(e.seed===6&&rows.length>6)h+='<div class="cut"><span>'+esc(t("poLine"))+"</span></div>";
+    if(e.seed===10&&rows.length>10)h+='<div class="cut pi"><span>'+esc(t("piLine"))+"</span></div>";
   });
   el.innerHTML=h;
   document.getElementById("legend").innerHTML=
@@ -407,7 +426,7 @@ function teamSheetHTML(abbr,id){
   var rAb=abbr||(e&&e.abbr)||"";
   var roster=(SNAPSHOT&&SNAPSHOT.rosters&&SNAPSHOT.rosters[rAb])||null;
   if(roster&&roster.players&&roster.players.length){
-    body+='<details class="tstats"><summary>'+esc(t("players"))+'</summary><div class="rlist">'+
+    body+='<details class="tstats" open><summary>'+esc(t("players"))+'</summary><div class="rlist">'+
       roster.players.map(function(pl){
         var meta=(pl.p?pl.p:"")+(pl.j?" \u00b7 #"+pl.j:"");
         return '<div class="rrowp">'+logoHTML(rAb)+'<span class="rpn">'+plLink(rAb,pl.n)+"</span>"+
@@ -798,8 +817,8 @@ function boxCardHTML(gid,sum,live,withId){
       '<span class="bsc2'+(lose?' lose':'')+'">'+esc(t.score==null?"-":t.score)+"</span></div>";
   }
   return '<article class="bcard"'+(withId?' id="box-'+esc(gid)+'"':"")+' data-live="1">'+
-    '<div class="bhead">'+chip(a,aLose)+'<span class="bdiv"></span>'+chip(h,hLose)+'<div class="bdate">'+
-    esc(comp.date?fmtShortDate(comp.date):"")+"</div></div>"+
+    '<div class="bhead">'+chip(a,aLose)+'<span class="bdiv"></span>'+chip(h,hLose)+
+    (live?'':'<div class="bdate">'+esc(comp.date?fmtShortDate(comp.date):"")+'</div>')+'</div>'+
     '<table class="bq"><thead><tr><th>'+esc(tl("bTeam"))+'</th>'+heads+"<th>"+totalLabel+"</th></tr></thead><tbody>"+
     qrow(a,aLose)+qrow(h,hLose)+"</tbody></table>"+
     '<div class="bsec">'+esc(tl("bTotals"))+'</div>'+
@@ -813,7 +832,7 @@ function boxPlaceholderHTML(g,msg){
   var gid=g&&g.id?String(g.id):"";
   /* never a dead end: after a few failed tries, send the reader to ESPN's own game page */
   var link=(gid&&(boxFail[gid]||0)>2)?'<a class="bxlink" href="'+esc(espnGameURL(gid))+
-    '" target="_blank" rel="noopener">'+esc(t("boxOn"))+" \u203a</a>":"";
+    '" target="_blank" rel="noopener">'+esc(t("boxOn"))+" \u2197</a>":"";
   return '<article class="bcard"><div class="bhead"><div class="btm"><span class="bab">'+
     esc(a&&h?a+" vs "+h:a)+'</span></div><div class="bdate">'+esc(g?fmtShortDate(g.date):"")+
     '</div></div><div class="bsc"><span>'+esc(msg)+"</span>"+link+"</div></article>";

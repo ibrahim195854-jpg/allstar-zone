@@ -192,7 +192,7 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
 .conf button{padding:7px 16px;border-radius:9px;font-size:14px;font-weight:700;color:var(--tx2)}
 .conf button.on{background:var(--card2);color:var(--tx);box-shadow:0 1px 0 var(--w05) inset}
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.tbl .hd,.tbl .rw{display:grid;grid-template-columns:20px 1fr 34px 34px 52px 40px;gap:4px;
+.tbl .hd,.tbl .rw{display:grid;grid-template-columns:20px 1fr 28px 28px 44px 32px 34px;gap:4px;
   align-items:center;padding:9px 10px}
 .tbl .hd{font-size:12px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;
   background:var(--w025);border-bottom:1px solid var(--line)}
@@ -211,7 +211,13 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
 .legend{display:flex;gap:14px;margin-top:10px;font-size:12.5px;color:var(--tx3);flex-wrap:wrap}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:5px}
 .col-strk{display:none}
-@media(min-width:520px){.tbl .hd,.tbl .rw{grid-template-columns:26px 1fr 44px 44px 60px 48px;gap:6px;padding:9px 12px}.tbl .num{font-size:14px}}
+@media(min-width:520px){.tbl .hd,.tbl .rw{grid-template-columns:26px 1fr 40px 40px 54px 42px 42px;gap:6px;padding:9px 12px}.tbl .num{font-size:14px}}
+/* the playoff and play-in cut, drawn where the field actually breaks */
+.cut{display:flex;align-items:center;gap:8px;padding:5px 12px;color:rgba(46,204,113,.95);
+  font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.cut:before,.cut:after{content:"";flex:1 1 auto;height:1px;background:var(--line2)}
+.cut.pi{color:rgba(232,166,44,.95)}
+.tbl .stk{font-size:12px;font-weight:800;color:var(--tx2)}
 
 /* ---------- team sheet ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(4,6,10,.66);backdrop-filter:blur(3px);z-index:40;
@@ -526,7 +532,7 @@ details.pv[open] summary:before{content:"\25be"}
 .dc:hover{color:var(--tx2)}
 .dc.on{color:#fff;background:var(--w09);border-color:var(--w11)}
 .dc.off{color:#48505f}
-.dcap{color:var(--tx3);font-size:13px;margin:7px 2px 0;line-height:1.45}
+.dcap{color:var(--tx3);font-size:14px;margin:7px 2px 0;line-height:1.45}
 
 .foll{background:linear-gradient(180deg,var(--gradA),var(--gradB));border:1px solid var(--line);
   border-radius:18px;margin:14px 0 0;overflow:hidden}
@@ -750,6 +756,31 @@ html.js #viewGames .hubrail{margin-top:14px}
 .railcard .fname{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .railcard .fnext{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--tx3);white-space:nowrap}
 
+/* ================= touch and type ================= */
+/* a day with no games is plain dim text, not a chip that looks merely unpicked */
+.dstrip .dc{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px}
+.dstrip .dc.off{background:transparent;border-color:transparent;opacity:.55;font-weight:600}
+@media(max-width:640px){
+  .tab{min-height:44px;display:inline-flex;align-items:center;padding:0 16px}
+  .caprow{min-height:44px}
+  .caprow .modebar.mbi button{padding:0 6px;min-height:44px;min-width:44px;display:flex;align-items:center}
+  .trow,.rrowp{min-height:44px}
+  .gback,.bxlink,.bx{min-height:44px;display:inline-flex;align-items:center}
+  .xbtn,.starbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+}
+/* every control reaches the 44px thumb minimum: chrome at both widths, dense rows on phones */
+.menu>summary{width:44px;height:44px}
+.shellrail .rlogo{width:44px;height:44px}
+.mpanel a{min-height:44px;display:flex;align-items:center}
+.mset button{min-height:44px;min-width:44px}
+.modebar button{min-height:44px}
+.gback{min-height:44px;display:inline-flex;align-items:center}
+.shellrail a.rlogo{width:44px;height:44px}
+.conf button{min-height:44px}
+/* a team or player name inside a dense row gets the full 44px box without moving its text */
+.gteam{min-height:44px}
+.gteam .tlk{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.sg .plk,.srow .plk{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 /* ================= the three fixes ================= */
 /* on phones the mode switch sits on the date caption line, so the strip keeps its width */
 .caprow{display:flex;align-items:center;gap:8px}
@@ -775,19 +806,19 @@ html.js #viewGames .hubrail{margin-top:14px}
 .shellrail{display:none}
 @media(min-width:1024px){
   .tabs{display:none}
-  .shellrail{display:flex;position:fixed;left:0;top:0;bottom:0;width:80px;z-index:70;flex-direction:column;
+  .shellrail{display:flex;position:fixed;left:0;top:0;bottom:0;width:96px;z-index:70;flex-direction:column;
     align-items:center;gap:4px;padding:12px 0;background:#0a1017;border-right:1px solid var(--line)}
   header,.tabs{max-width:none}
-  header{padding:12px 26px 12px 100px}
+  header{padding:12px 26px 12px 116px}
   .tabs{padding:10px 26px 0 100px}
-  .wrap{max-width:none;margin:0;padding:0 26px 56px 100px}
-  footer{max-width:none;padding:22px 26px 0 100px}
+  .wrap{max-width:none;margin:0;padding:0 26px 56px 116px}
+  footer{max-width:none;padding:22px 26px 0 116px}
 }
 .shellrail .rlogo{width:36px;height:36px;border-radius:10px;background:linear-gradient(160deg,var(--acc2),var(--acc));
   display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;text-decoration:none;
   letter-spacing:-.5px;margin:0 0 8px}
-.shellrail .rl{display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;padding:8px 0 6px;border-radius:11px;
-  color:var(--tx3);text-decoration:none;font-size:10px;font-weight:700;letter-spacing:0;text-align:center}
+.shellrail .rl{display:flex;flex-direction:column;align-items:center;gap:3px;width:86px;padding:9px 0 7px;border-radius:11px;
+  color:var(--tx3);text-decoration:none;font-size:11.5px;font-weight:700;letter-spacing:0;text-align:center}
 .shellrail .rl span{white-space:nowrap}
 .shellrail .rl:hover{background:var(--w06);color:var(--tx)}
 .shellrail .rl.on{color:#fff;background:var(--w09)}

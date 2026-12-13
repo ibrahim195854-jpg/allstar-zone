@@ -154,7 +154,7 @@ export function buildStatic(snapshot) {
       `<span class="bab">${tlk(t.ab, esc(t.ab))}</span><span class="bsc2${lose ? ' lose' : ''}">${esc(t.score)}</span></div>`;
     return `<article class="bcard" id="box-${esc(b.id)}">` +
       `<div class="bhead">${chip(a, aLose)}<span class="bdiv"></span>${chip(h, hLose)}` +
-      `<div class="bdate">${esc(fmtShort(b.date))}</div></div>` +
+      (b.state === 'in' ? '' : `<div class="bdate">${esc(fmtShort(b.date))}</div>`) + '</div>' +
       `<table class="bq"><thead><tr><th data-i18n="bTeam">Team</th>${heads}<th data-i18n="final">Final</th></tr></thead><tbody>${qrow(a, aLose)}${qrow(h, hLose)}</tbody></table>` +
       `<div class="bsec" data-i18n="bTotals">Team totals</div>` +
       `<table class="bst"><thead><tr><th data-i18n="bTeam">Team</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>REB</th><th>AST</th><th>TO</th></tr></thead>` +
@@ -257,7 +257,7 @@ export function buildStatic(snapshot) {
     let center;
     if (done || live) {
       center = `<div class="ghmid"><span class="ghs">${esc(a.score != null ? a.score : '-')}<em>-</em>${esc(h.score != null ? h.score : '-')}</span>` +
-        `<span class="ghst">${esc(live ? 'Q' + g.period + ' ' + g.clock : 'Final')}</span></div>`;
+        (live ? '' : `<span class="ghst">Final</span>`) + '</div>';
     } else {
       const tp = timeParts(g.date);
       const d = new Intl.DateTimeFormat('en-US', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ }).format(new Date(g.date));
@@ -272,11 +272,11 @@ export function buildStatic(snapshot) {
     const inner = cardInner(g), box = boxes[g.id];
     const cls = 'gcard' + (g.state === 'in' ? ' live' : '');
     if (!box) return `<div class="${cls}"><div class="gsum">${inner}</div>` +
-      (g.state === 'post' ? `<div class="gmbox"><a class="bxlink" href="https://www.espn.com/nba/game/_/gameId/${esc(g.id)}" target="_blank" rel="noopener">Box score on ESPN \u203a</a></div>` : '') +
+      (g.state === 'post' ? `<div class="gmbox"><a class="bxlink" href="https://www.espn.com/nba/game/_/gameId/${esc(g.id)}" target="_blank" rel="noopener"><span data-i18n="boxOn">Box score on ESPN</span> \u2197</a></div>` : '') +
       '</div>';
     const inline = boxCard(box, true).replace(' id="box-' + esc(box.id) + '"', ' data-box-inline="' + esc(box.id) + '"');
     return `<details class="${cls}"><summary class="gsum">${inner}</summary>` +
-      `<div class="gmbox"><a class="gback" href="#todaySec">&#8249; Games</a>${gameHead(g)}${inline}</div></details>`;
+      `<div class="gmbox"><a class="gback" href="#todaySec">&#8249; <span data-i18n="games">Games</span></a>${gameHead(g)}${inline}</div></details>`;
   }
   function sectionStrip() {
     return '<div class="sstrip">' +
@@ -391,7 +391,7 @@ export function buildStatic(snapshot) {
       `<span class="sc ${aWin ? 'w' : 'd'}">${esc(aS)}</span>${cell(g[3])}` +
       `<span class="sc ${aWin ? 'd' : 'w'}">${esc(hS)}</span>` +
       `<div class="sgq">${qText(id)}` +
-      `<a class="bx" href="${espn}" target="_blank" rel="noopener">Box score \u203a</a></div></div>`;
+      `<a class="bx" href="${espn}" target="_blank" rel="noopener"><span data-i18n="bxShort">Box score</span> \u2197</a></div></div>`;
   }
 
   let seasonHtml = '';
@@ -424,7 +424,8 @@ export function buildStatic(snapshot) {
     const rows = st[conf] || [];
     if (!rows.length) return '';
     const hd = '<div class="hd"><span class="n">#</span><span>Team</span>' +
-      '<span class="num">W</span><span class="num">L</span><span class="num">PCT</span><span class="num">GB</span></div>';
+      '<span class="num">W</span><span class="num">L</span><span class="num">PCT</span><span class="num">GB</span>' +
+      '<span class="num" data-i18n="hdStreak">Streak</span></div>';
     const body = rows.map(e => {
       const cls = 'rw' + (e.seed <= 6 ? ' playoff' : (e.seed <= 10 ? ' playin' : ''));
       return `<div class="${cls}"><span class="n">${e.seed}</span>` +
@@ -432,7 +433,10 @@ export function buildStatic(snapshot) {
         `<a href="#team-${esc(e.abbr)}">${esc(name(e.abbr))}</a></span>` +
         `<span class="num mono">${esc(e.w)}</span><span class="num mono">${esc(e.l)}</span>` +
         `<span class="num pct mono">${esc(String(e.pct).replace(/^\./, '0.'))}</span>` +
-        `<span class="num mono">${esc(e.gb)}</span></div>`;
+        `<span class="num mono">${esc(e.gb)}</span>` +
+        `<span class="num mono stk">${esc(e.streak || '-')}</span></div>` +
+        (e.seed === 6 && rows.length > 6 ? '<div class="cut"><span data-i18n="poLine">Playoffs</span></div>' : '') +
+        (e.seed === 10 && rows.length > 10 ? '<div class="cut pi"><span data-i18n="piLine">Play-in</span></div>' : '');
     }).join('');
     return `<h3 class="sh3" id="conf-${conf}">${esc(label)}</h3><div class="tbl">${hd}${body}</div>`;
   }
