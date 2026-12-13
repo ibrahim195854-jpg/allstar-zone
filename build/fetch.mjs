@@ -3,7 +3,7 @@
 import fs from 'fs';
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const T = process.env.NBA_DATA || '/tmp/';
+const T = (process.env.NBA_DATA || '/tmp').replace(/\/?$/, '/');
 const BASE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
 const CORE = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba';
 const WEBV2 = 'https://site.web.api.espn.com/apis/v2/sports/basketball/nba';

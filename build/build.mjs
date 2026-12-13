@@ -2,7 +2,7 @@ import fs from 'fs';
 import { buildStatic } from './static.mjs';
 
 const rd = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const T = process.env.NBA_DATA || '/tmp/';
+const T = (process.env.NBA_DATA || '/tmp').replace(/\/?$/, '/');
 const DIR = new URL('.', import.meta.url).pathname;
 const OUT = process.env.NBA_OUT || '/downloads/nba.html';
 const LOGO = ab => `https://a.espncdn.com/i/teamlogos/nba/500/${String(ab).toLowerCase()}.png`;
