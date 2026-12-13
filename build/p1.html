@@ -7,15 +7,17 @@
 <title>AllStar Zone — NBA scores &amp; standings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0d13; --bg2:#0f141d; --card:var(--gradC); --card2:#182130;
-  --line:var(--w08); --line2:var(--w14);
-  --tx:#eef2f8; --tx2:#9aa5b8; --tx3:#6b7688;
-  --acc:#e8452c; --acc2:#ff6a4d;
-  --win:#2ecc71; --loss:#ff5d5d; --live:#26d07c;
-  --r:16px; --maxw:1120px;
+  --bg:#080a14; --bg2:#0d1020; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+  --tx:#f2f5ff; --tx2:#aeb8d4; --tx3:#8b95b3;
+  --acc:#6ea8fe; --acc2:#8fc0ff;
+  --win:#4ade80; --loss:#fb7185; --live:#4ade80;
+  --r:20px; --maxw:1120px;
+  --field:#070911; --panel:rgba(20,25,40,.62); --panelSolid:#151a28; --glassLine:rgba(255,255,255,.12);
+  --bloom1:rgba(110,168,254,.34); --bloom2:rgba(150,110,254,.30); --bloom3:rgba(45,212,191,.17);
   --w015:rgba(255,255,255,.015);
   --w016:rgba(255,255,255,.016);
   --w02:rgba(255,255,255,.02);
@@ -36,16 +38,21 @@
   --w11:rgba(255,255,255,.11);
   --w14:rgba(255,255,255,.14);
   --w16:rgba(255,255,255,.16);
-  --gradA:#151d29; --gradB:#111823; --gradC:#131a25; --gradD:#101722;
+  --gradA:rgba(255,255,255,.07); --gradB:rgba(255,255,255,.02);
+  --gradC:rgba(255,255,255,.055); --gradD:rgba(255,255,255,.015);
 }
 
 /* ---------- light theme ---------- */
 html[data-theme="light"]{
-  --bg:#f6f7fb; --bg2:#eef1f6; --card:#ffffff; --card2:#f1f4f9;
-  --line:rgba(15,23,42,.10); --line2:rgba(15,23,42,.18);
-  --tx:#0f172a; --tx2:#475569; --tx3:#64748b;
-  --win:#128a4b; --loss:#c8342c; --live:#0f9d58;
-  --gradA:#ffffff; --gradB:#f4f7fb; --gradC:#ffffff; --gradD:#f4f7fb;
+  --bg:#eef1fa; --bg2:#e6ebf7; --card:rgba(255,255,255,.78); --card2:rgba(255,255,255,.95);
+  --line:rgba(15,23,42,.09); --line2:rgba(15,23,42,.18);
+  --tx:#101828; --tx2:#414b63; --tx3:#5d6880;
+  --acc:#2f6df6; --acc2:#2f6df6;
+  --win:#0f8a4c; --loss:#c23b32; --live:#0f9d58;
+  --field:#eef1fa; --panel:rgba(255,255,255,.72); --panelSolid:#ffffff; --glassLine:rgba(15,23,42,.10);
+  --bloom1:rgba(120,160,255,.30); --bloom2:rgba(168,140,255,.22); --bloom3:rgba(110,220,200,.18);
+  --gradA:rgba(255,255,255,.86); --gradB:rgba(255,255,255,.58);
+  --gradC:rgba(255,255,255,.80); --gradD:rgba(255,255,255,.52);
   --w015:rgba(15,23,42,0.034);
   --w016:rgba(15,23,42,0.036);
   --w02:rgba(15,23,42,0.042);
@@ -510,10 +517,12 @@ details.pv[open] summary:before{content:"\25be"}
 .dayview{max-width:880px;margin:0 auto}
 .dstrip{display:flex;gap:5px;overflow-x:auto;margin:12px 0 0;padding:0 0 4px;
   scrollbar-width:none;-ms-overflow-style:none;
-  scroll-behavior:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  scroll-behavior:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity}
 .dstrip::-webkit-scrollbar{display:none}
 .dc{flex:none;padding:8px 13px;border-radius:999px;font-size:15px;font-weight:700;
-  color:var(--tx3);text-decoration:none;white-space:nowrap;border:1px solid transparent}
+  color:var(--tx3);text-decoration:none;white-space:nowrap;border:1px solid transparent;
+  scroll-snap-align:start}
 .dc:hover{color:var(--tx2)}
 .dc.on{color:#fff;background:var(--w09);border-color:var(--w11)}
 .dc.off{color:#48505f}
@@ -902,6 +911,113 @@ html.js #viewGames .hubrail{margin-top:14px}
   background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:700;text-decoration:none}
 @media(min-width:760px){.pinner{padding:22px 20px 52px}.pname{font-size:26px}.phead .lgimg{width:64px;height:64px}
   .ptile b{font-size:19px}.ptile i{font-size:10.5px}}
+/* ---------- GLASS: the aurora field and the frosted panels ---------- */
+html{background:transparent}
+body{background:transparent;font-family:'Space Grotesk',Inter,system-ui,-apple-system,sans-serif}
+/* one fixed, image-free layer: painted once, nothing repaints while scrolling */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(58% 36% at 6% -8%,var(--bloom1),transparent 70%),
+    radial-gradient(54% 32% at 98% 0%,var(--bloom2),transparent 72%),
+    radial-gradient(78% 42% at 50% 106%,var(--bloom3),transparent 74%),
+    var(--field)}
+header{background:linear-gradient(180deg,rgba(12,15,26,.86),rgba(10,13,22,.62));
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--glassLine)}
+html[data-theme="light"] header{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.60))}
+.brand{letter-spacing:-.2px}
+.livepill{border:1px solid var(--glassLine);background:rgba(255,255,255,.07);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme="light"] .livepill{background:rgba(255,255,255,.8)}
+.menu>summary{border:1px solid var(--glassLine);background:rgba(255,255,255,.07);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme="light"] .menu>summary{background:rgba(255,255,255,.8)}
+.menu .mpanel{background:var(--panel);border:1px solid var(--glassLine);border-radius:18px;
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 24px 60px rgba(4,7,18,.45)}
+html[data-theme="light"] .menu .mpanel{box-shadow:0 24px 60px rgba(15,23,42,.16)}
+.tab{border:1px solid transparent;background:transparent;border-radius:14px}
+.tab.on{background:rgba(255,255,255,.10);border-color:var(--glassLine);color:var(--tx)}
+html[data-theme="light"] .tab.on{background:rgba(255,255,255,.92);border-color:var(--line);box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.modebar{background:rgba(255,255,255,.05);border:1px solid var(--glassLine);border-radius:16px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html[data-theme="light"] .modebar{background:rgba(255,255,255,.72)}
+.modebar button{border:0;border-radius:12px;background:transparent}
+.modebar button.on{background:rgba(255,255,255,.14);color:var(--tx);box-shadow:none}
+html[data-theme="light"] .modebar button.on{background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.10)}
+.dc{border:1px solid var(--glassLine);border-radius:12px;background:rgba(255,255,255,.045);color:var(--tx2);font-weight:500}
+html[data-theme="light"] .dc{background:rgba(255,255,255,.72)}
+.dc.on{background:linear-gradient(180deg,rgba(143,192,255,.30),rgba(110,168,254,.16));
+  border-color:rgba(143,192,255,.5);color:#fff;box-shadow:0 6px 20px rgba(110,168,254,.22)}
+html[data-theme="light"] .dc.on{background:linear-gradient(180deg,#4f86f7,#2f6df6);color:#fff;border-color:#2f6df6}
+.dc.off{color:var(--tx3)}
+.dcap{color:var(--tx3)}
+.foll,.lcard,.tbl,.ladder{background:linear-gradient(180deg,var(--gradA),var(--gradB));
+  border:1px solid var(--glassLine);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.foll,.lcard{border-radius:22px;box-shadow:0 18px 46px rgba(4,7,18,.38)}
+html[data-theme="light"] .foll,html[data-theme="light"] .lcard{box-shadow:0 18px 46px rgba(15,23,42,.10)}
+.tbl,.ladder{border-radius:20px}
+.ladder{box-shadow:0 14px 34px rgba(4,7,18,.30)}
+html[data-theme="light"] .ladder{box-shadow:0 14px 34px rgba(15,23,42,.08)}
+.foll .fstar{color:var(--acc2)}
+html[data-theme="light"] .foll .fstar{color:var(--acc)}
+.lgsub{color:var(--tx3)}
+.gcard{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.022));
+  border:1px solid rgba(255,255,255,.10);border-radius:16px}
+html[data-theme="light"] .gcard{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.66));
+  border-color:rgba(15,23,42,.08)}
+.gcard:hover{border-color:var(--line2)}
+.gcard[open]{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04))}
+html[data-theme="light"] .gcard[open]{background:#fff}
+.grec{color:var(--tx2);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.gtv{color:var(--tx3);letter-spacing:.12em}
+.chip{border:1px solid var(--glassLine);background:rgba(255,255,255,.06);border-radius:999px;color:var(--tx2)}
+html[data-theme="light"] .chip{background:rgba(255,255,255,.85)}
+.chip.live{background:rgba(74,222,128,.18);border-color:rgba(74,222,128,.42);color:#8ff0b0}
+html[data-theme="light"] .chip.live{background:rgba(15,157,88,.12);border-color:rgba(15,157,88,.35);color:#0b6b3d}
+/* sheets sit on their own opaque glass: the page behind must never show through text */
+.sheet{background:linear-gradient(180deg,rgba(17,21,34,.95),rgba(9,12,21,.97));
+  border:1px solid var(--glassLine);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%)}
+html[data-theme="light"] .sheet{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(247,249,255,.98));color:var(--tx)}
+.shead{background:linear-gradient(180deg,rgba(22,27,42,.96),rgba(14,18,30,.92));border-bottom:1px solid var(--glassLine)}
+html[data-theme="light"] .shead{background:linear-gradient(180deg,#ffffff,#f4f7ff)}
+.backdrop{background:rgba(4,6,12,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html[data-theme="light"] .backdrop{background:rgba(23,32,58,.32)}
+.stats3 .stat{background:rgba(255,255,255,.05);border:1px solid var(--glassLine);border-radius:14px}
+html[data-theme="light"] .stats3 .stat{background:rgba(15,23,42,.035)}
+.nx{background:rgba(110,168,254,.10);border:1px solid rgba(110,168,254,.32);border-radius:14px}
+html[data-theme="light"] .nx{background:rgba(47,109,246,.07);border-color:rgba(47,109,246,.26)}
+/* box score: the sticky name column has to be opaque, or the scrolled stats show through */
+.ptab th.pn,.ptab td.pn{background:var(--panelSolid)!important}
+.ptab tbody tr:nth-child(even) td.pn{background:var(--panelSolid)!important}
+.ptscroll:after{background:linear-gradient(90deg,rgba(8,10,20,0),rgba(8,10,20,.9))}
+html[data-theme="light"] .ptscroll:after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.94))}
+.pteam{background:rgba(255,255,255,.05);border:1px solid var(--glassLine);border-radius:16px}
+html[data-theme="light"] .pteam{background:rgba(15,23,42,.03)}
+.livebox .bcard,.gmbox .bcard{background:rgba(255,255,255,.055);border:1px solid var(--glassLine);border-radius:18px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme="light"] .livebox .bcard,html[data-theme="light"] .gmbox .bcard{background:rgba(255,255,255,.9)}
+.skel{background:linear-gradient(100deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.11) 50%,rgba(255,255,255,.05) 70%)}
+html[data-theme="light"] .skel{background:linear-gradient(100deg,rgba(255,255,255,.6) 30%,rgba(255,255,255,.95) 50%,rgba(255,255,255,.6) 70%)}
+.tbl .rw.playoff{box-shadow:inset 3px 0 0 rgba(74,222,128,.55)}
+.tbl .rw.playin{box-shadow:inset 3px 0 0 rgba(232,166,44,.55)}
+/* phones: drop the blur on the repeated cards so scrolling stays cheap */
+@media(max-width:640px){
+  .foll,.lcard,.tbl,.ladder,.livebox .bcard,.gmbox .bcard{backdrop-filter:none;-webkit-backdrop-filter:none;
+    background:linear-gradient(180deg,rgba(23,28,44,.88),rgba(13,17,28,.92))}
+  html[data-theme="light"] .foll,html[data-theme="light"] .lcard,html[data-theme="light"] .tbl,
+  html[data-theme="light"] .ladder,html[data-theme="light"] .livebox .bcard,html[data-theme="light"] .gmbox .bcard{
+    background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(248,250,255,.96))}
+  .sheet,.shead,.menu .mpanel{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+}
+/* phones: the open box score gets the width back from nested padding */
+@media(max-width:519px){
+  #gamesList details.gcard[open]{margin:0 -6px;padding-left:6px;padding-right:6px}
+  #gamesList details.gcard[open] .gmbox,
+  #gamesList details.gcard[open] .livebox{padding-left:0;padding-right:0}
+  #gamesList details.gcard[open] .livebox .bcard,
+  #gamesList details.gcard[open] .gmbox .bcard{padding-left:6px;padding-right:6px}
+}
+
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 </head>

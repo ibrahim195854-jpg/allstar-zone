@@ -62,10 +62,15 @@ function renderStrip(){
     if(onBtn){
       var sb=el.getBoundingClientRect(), ob=onBtn.getBoundingClientRect();
       if(ob.left<sb.left-1||ob.right>sb.right+1){
-        var target=onBtn.offsetLeft-(el.clientWidth-onBtn.offsetWidth)/2;
-        /* land on a chip edge so no date is ever cut in half at the left */
+        /* offsets measured from the strip itself, not the page: offsetLeft is
+           relative to the offsetParent, which is not this scroller */
+        var sl=el.scrollLeft;
+        var target=(ob.left-sb.left)+sl-(el.clientWidth-ob.width)/2;
         var best=0;
-        [].forEach.call(el.children,function(c){if(c.offsetLeft<=target)best=c.offsetLeft});
+        [].forEach.call(el.children,function(c){
+          var off=(c.getBoundingClientRect().left-sb.left)+sl;
+          if(off<=target)best=off;
+        });
         el.scrollLeft=Math.max(0,Math.min(best,el.scrollWidth-el.clientWidth));
       }
     }
