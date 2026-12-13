@@ -15,7 +15,11 @@
     <span class="livepill off" id="livePill" title="Games in progress"><span class="lp-dot"></span>Live<span class="lp-n" id="liveN">0</span></span>
     <details class="menu" id="menu">
       <summary aria-label="Menu" role="button"><span class="burger"></span></summary>
-      <div class="mpanel"><a href="#todaySec">Today</a><a href="#seasonSec">Season</a><a href="#statsSec">Stats</a><a href="#standSec">Standings</a><a href="#teamsSec">Teams</a></div>
+      <div class="mpanel"><a href="#todaySec" data-i18n="today">Today</a><a href="#seasonSec" data-i18n="season">Season</a><a href="#statsSec" data-i18n="statLbl">Stats</a><a href="#standSec" data-i18n="standings">Standings</a><a href="#teamsSec" data-i18n="teams">Teams</a>
+        <div class="mctl">
+          <div class="mset"><span data-i18n="themeLbl">Theme</span><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></div>
+          <div class="mset"><span data-i18n="langLbl">Language</span><button data-lang-set="en">EN</button><button data-lang-set="de">DE</button><button data-lang-set="fr">FR</button></div>
+        </div></div>
     </details>
   </div>
   <div class="tabs">
@@ -41,7 +45,7 @@
       <div class="dstrip" id="dateStrip"></div>
       <p class="dcap" id="dateCap"></p>
       <details class="foll" id="follWrap" open>
-        <summary><span class="fstar">&#9733;</span><span>Following</span><span class="fchev"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <summary><span class="fstar">&#9733;</span><span id="follLabel">Following</span><span class="fchev"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="fbody" id="follBody"></div>
       </details>
       <div id="gamesList"></div>
@@ -110,8 +114,98 @@ var S = {
   gamesCount:"games", gamesCount1:"1 game", noSeason:"No games in this filter",
   seeUpcoming:"See upcoming",
   offTitle:"These are not live numbers", offBody:"The page can't reach ESPN, so this is a saved copy from",
-  noTeam:"Can't load this team"
+  noTeam:"Can't load this team",
+  following:"Following", regularSeason:"Regular season", themeLbl:"Theme", langLbl:"Language", statLbl:"Stats", noUpcomingGame:"No upcoming game",
+  follEmpty:"No teams followed yet. Open a team from Standings and tap the star to keep its games here.",
+  follNone:"No upcoming games for your teams."
 };
+
+var DICTS = {
+ en: S,
+ de: {
+  brandSub:"NBA-Ergebnisse & Tabellen", games:"Spiele", standings:"Tabellen", teams:"Teams", players:"Spieler", noTeams:"Noch keine Teams",
+  tstats:"Top-Werte", hdGp:"Sp", hdPpg:"PPS", hdRpg:"RPS", hdApg:"VPS", hdSpg:"SPS", hdBpg:"BPS", yetToPlay:"noch ohne Einsatz",
+  today:"Heute", prevDay:"Tag zurück", nextDay:"Tag vor", east:"Osten", west:"Westen", confTitle:"Tabellen nach Conference",
+  hdN:"#", hdTeam:"Team", hdW:"S", hdL:"N", hdPct:"QUOTE", hdGb:"RÜCK", hdStrk:"SERIE",
+  final:"Ende", live:"Live", ot:"OT", tipOff:"Anpfiff",
+  playoff:"Playoff-Plätze", playin:"Play-in",
+  loading:"Lädt…", noGames:"Keine Spiele an diesem Tag",
+  err:"Daten lassen sich gerade nicht laden", retry:"Nochmal versuchen",
+  offline:"Offline. Gespeicherte Kopie von", liveNote:"Live-Daten von ESPN",
+  upd:"Aktualisiert", src:"AllStar Zone · Daten von ESPN", tzNote:"Alle Zeiten in Kairoer Zeit",
+  record:"Bilanz", seed:"Setzplatz", streak:"Serie", last10:"Letzte 10",
+  recent:"Letzte Ergebnisse", next:"Nächstes Spiel", noRecent:"Noch keine Ergebnisse",
+  vs:"gegen", home:"heim", away:"auswärts", w:"S", l:"N", gp:"Spiele",
+  season:"Saison", rec:"Bilanz", loadingTeam:"Team wird geladen…",
+  nextUp:"Als Nächstes", noUpcoming:"Keine kommenden Spiele",
+  modeDay:"Heute", modePast:"Ergebnisse", modeUpcoming:"Kommend",
+  gamesCount:"Spiele", gamesCount1:"1 Spiel", noSeason:"Keine Spiele in diesem Filter",
+  seeUpcoming:"Kommende ansehen",
+  offTitle:"Das sind keine Live-Zahlen", offBody:"Die Seite erreicht ESPN nicht, das ist eine gespeicherte Kopie von",
+  noTeam:"Team lässt sich nicht laden",
+  following:"Gefolgt", regularSeason:"Reguläre Saison", themeLbl:"Design", langLbl:"Sprache", statLbl:"Statistiken", noUpcomingGame:"Kein kommendes Spiel",
+  follEmpty:"Noch keine Teams gefolgt. Öffne ein Team unter Tabellen und tippe auf den Stern, um seine Spiele hier zu behalten.",
+  follNone:"Keine kommenden Spiele für deine Teams."
+ },
+ fr: {
+  brandSub:"Scores et classements NBA", games:"Matchs", standings:"Classements", teams:"Équipes", players:"Joueurs", noTeams:"Pas encore d'équipes",
+  tstats:"Meilleures stats", hdGp:"MJ", hdPpg:"PTS", hdRpg:"REB", hdApg:"PAS", hdSpg:"INT", hdBpg:"CTR", yetToPlay:"pas encore joué",
+  today:"Aujourd'hui", prevDay:"Jour précédent", nextDay:"Jour suivant", east:"Est", west:"Ouest", confTitle:"Classements par conférence",
+  hdN:"#", hdTeam:"Équipe", hdW:"V", hdL:"D", hdPct:"PCT", hdGb:"RET", hdStrk:"SÉRIE",
+  final:"Terminé", live:"En direct", ot:"PR", tipOff:"Entre-deux",
+  playoff:"Places de playoffs", playin:"Play-in",
+  loading:"Chargement…", noGames:"Aucun match ce jour",
+  err:"Impossible de charger les données", retry:"Réessayer",
+  offline:"Hors ligne. Copie enregistrée du", liveNote:"Données en direct d'ESPN",
+  upd:"Mis à jour", src:"AllStar Zone · Données ESPN", tzNote:"Heures du Caire",
+  record:"Bilan", seed:"Place", streak:"Série", last10:"10 derniers",
+  recent:"Derniers résultats", next:"Prochain match", noRecent:"Pas encore de résultat",
+  vs:"contre", home:"domicile", away:"extérieur", w:"V", l:"D", gp:"matchs",
+  season:"Saison", rec:"Bilan", loadingTeam:"Chargement de l'équipe…",
+  nextUp:"À suivre", noUpcoming:"Aucun match à venir",
+  modeDay:"Aujourd'hui", modePast:"Résultats", modeUpcoming:"À venir",
+  gamesCount:"matchs", gamesCount1:"1 match", noSeason:"Aucun match dans ce filtre",
+  seeUpcoming:"Voir les matchs à venir",
+  offTitle:"Ce ne sont pas des chiffres en direct", offBody:"La page n'atteint pas ESPN, voici une copie enregistrée du",
+  noTeam:"Impossible de charger cette équipe",
+  following:"Suivis", regularSeason:"Saison régulière", themeLbl:"Thème", langLbl:"Langue", statLbl:"Stats", noUpcomingGame:"Aucun match à venir",
+  follEmpty:"Aucune équipe suivie. Ouvrez une équipe dans Classements et touchez l'étoile pour garder ses matchs ici.",
+  follNone:"Aucun match à venir pour vos équipes."
+ }
+};
+var LANG = "en";
+function t(k){var d=DICTS[LANG]||S;return d[k]!=null?d[k]:(S[k]!=null?S[k]:k)}
+function setLang(v){
+  if(!DICTS[v])v="en";
+  LANG=v;
+  try{localStorage.setItem("asz-lang",v)}catch(e){}
+  document.documentElement.lang=v;
+  var b=document.querySelectorAll("[data-lang-set]");
+  for(var i=0;i<b.length;i++)b[i].classList.toggle("on",b[i].getAttribute("data-lang-set")===v);
+  if(typeof renderChrome==="function"){
+    renderChrome();
+    if(typeof state!=="undefined"){
+      if(state.view==="standings")renderStandings();
+      else if(state.view==="teams")renderTeams();
+      else{renderStrip();renderGames();if(state.mode!=="day")renderSeason();}
+    }
+  }
+}
+function setTheme(v){
+  if(v!=="light")v="dark";
+  document.documentElement.setAttribute("data-theme",v);
+  try{localStorage.setItem("asz-theme",v)}catch(e){}
+  var b=document.querySelectorAll("[data-theme-set]");
+  for(var i=0;i<b.length;i++)b[i].classList.toggle("on",b[i].getAttribute("data-theme-set")===v);
+}
+(function(){
+  var th="dark";
+  try{var st=localStorage.getItem("asz-theme");if(st)th=st;else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)th="light"}catch(e){}
+  document.documentElement.setAttribute("data-theme",th);
+  var lg="en";
+  try{var sl=localStorage.getItem("asz-lang");if(sl&&DICTS[sl])lg=sl;else{var nav=(navigator.language||"en").slice(0,2);if(DICTS[nav])lg=nav}}catch(e){}
+  LANG=lg;document.documentElement.lang=lg;
+})();
 
 var state = {
  view:"games", conf:"east",
@@ -134,9 +228,8 @@ function etDaysFor(localDay){
   return a===b?[a]:[a,b];
 }
 function ymd(d){var m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);return d.getFullYear()+m+day}
-function t(k){return S[k]}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function loc(){return "en-US"}
+function loc(){return LANG==="de"?"de-DE":(LANG==="fr"?"fr-FR":"en-US")}
 function teamName(abbr,full){
   return full?fullNameCache[abbr]||abbr:shortNameCache[abbr]||abbr;
 }

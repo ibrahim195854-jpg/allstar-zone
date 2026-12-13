@@ -1,9 +1,10 @@
 
 /* ---------- rendering ---------- */
 function renderChrome(){
-  document.documentElement.lang="en";
+  document.documentElement.lang=LANG;
   document.documentElement.dir="ltr";
   document.title="AllStar Zone — NBA scores & standings";
+  [].forEach.call(document.querySelectorAll("[data-i18n]"),function(e){e.textContent=t(e.getAttribute("data-i18n"))});
   document.getElementById("brandSub").textContent=t("brandSub");
   document.getElementById("tabGames").textContent=t("games");
   document.getElementById("tabStand").textContent=t("standings");
@@ -64,7 +65,7 @@ function renderStrip(){
     }
   }
   var cap=document.getElementById("dateCap");
-  if(cap)cap.textContent=fmtDay(state.date)+" \u00b7 all times Cairo time";
+  if(cap)cap.textContent=fmtDay(state.date)+" \u00b7 "+t("tzNote");
   var day=state.sbCache[cairoKey(state.date)];
   var n=day&&day.games?day.games.filter(function(g){return g.state==="in"}).length:0;
   var pill=document.getElementById("livePill"),num=document.getElementById("liveN");
@@ -72,10 +73,11 @@ function renderStrip(){
   if(num)num.textContent=String(n);
 }
 function renderFollowing(){
+  var lb=document.getElementById("follLabel");if(lb)lb.textContent=t("following");
   var el=document.getElementById("follBody");if(!el)return;
   var list=followed(),st=state.stand;
   if(!list.length){
-    el.innerHTML='<div class="fempty">No teams followed yet. Open a team from Standings and tap the star to keep its games here.</div>';
+    el.innerHTML='<div class="fempty">'+esc(t("follEmpty"))+'</div>';
     return;
   }
   var html=list.map(function(ab){
@@ -86,10 +88,10 @@ function renderFollowing(){
     var nx=t&&t.next;
     return '<div class="frow" data-team="'+esc(e.id)+'"><span class="mlogo lgimg tl-'+esc(ab)+'"></span>'+
       '<span class="fname">'+esc(teamName(ab))+'</span><span class="fnext">'+
-      (nx?esc(fmtShortDate(nx.date)+" \u00b7 "+fmtTime(nx.date)+" \u00b7 vs "+teamName(nx.them.abbr)):"No upcoming game")+
+      (nx?esc(fmtShortDate(nx.date)+" \u00b7 "+fmtTime(nx.date)+" \u00b7 vs "+teamName(nx.them.abbr)):t("noUpcomingGame"))+
       "</span></div>";
   }).join("");
-  el.innerHTML=html||'<div class="fempty">No upcoming games for your teams.</div>';
+  el.innerHTML=html||'<div class="fempty">'+esc(t("follNone"))+'</div>';
 }
 function timeParts(iso){
   var parts=new Intl.DateTimeFormat(loc(),{hour:"numeric",minute:"2-digit",timeZone:TZ_LOCAL}).formatToParts(new Date(iso));
@@ -124,9 +126,9 @@ function cardInner(g){
       logoHTML(x.abbr,"glogo")+'<span class="gname">'+tlink(x.id,x.abbr,esc(teamName(x.abbr)))+"</span></div>";
   }
   if(live){
-    meta='<span class="gtime">'+esc((g.period>4?t("ot"):"Q"+g.period))+'<i>'+esc(g.clock)+"</i></span>"+'<span class="gtv live">Live</span>';
+    meta='<span class="gtime">'+esc((g.period>4?t("ot"):"Q"+g.period))+'<i>'+esc(g.clock)+"</i></span>"+'<span class="gtv live">'+esc(t("live"))+'</span>';
   }else if(done){
-    meta='<span class="gscore">'+esc(a&&a.score!=null?a.score:"-")+'<em>-</em>'+esc(h&&h.score!=null?h.score:"-")+"</span>"+'<span class="gtv">Final</span>';
+    meta='<span class="gscore">'+esc(a&&a.score!=null?a.score:"-")+'<em>-</em>'+esc(h&&h.score!=null?h.score:"-")+"</span>"+'<span class="gtv">'+esc(t("final"))+'</span>';
   }else{
     var tp=timeParts(g.date);
     meta='<span class="gtime">'+esc(tp.t)+'<i>'+esc(tp.p)+"</i></span>"+(g.tv?'<span class="gtv">'+esc(g.tv)+"</span>":"");
@@ -141,7 +143,7 @@ function gameCard(g){
 }
 function leagueCard(games){
   return '<details class="lcard lwrap" open><summary class="lhead"><span class="lgname">NBA</span>'+
-    '<span class="lgsub">Regular season</span><span class="lright"><span aria-hidden="true">'+BELL+
+    '<span class="lgsub">'+esc(t("regularSeason"))+'</span><span class="lright"><span aria-hidden="true">'+BELL+
     '</span><span class="chev">'+CHEV+"</span></span></summary><div class=\"ggrid\">"+games.map(gameCard).join("")+"</div></details>";
 }
 function renderDayNext(){
@@ -813,6 +815,14 @@ function boot(){
   }
   if(state.mode!=="day")renderSeason();else loadScoreboard(false);
   loadStandings().then(function(){if(state.bootTeam)openTeam(state.bootTeam)});
+  [].forEach.call(document.querySelectorAll("[data-theme-set]"),function(b){
+    b.onclick=function(){setTheme(b.getAttribute("data-theme-set"))};
+    b.classList.toggle("on",b.getAttribute("data-theme-set")===document.documentElement.getAttribute("data-theme"));
+  });
+  [].forEach.call(document.querySelectorAll("[data-lang-set]"),function(b){
+    b.onclick=function(){setLang(b.getAttribute("data-lang-set"))};
+    b.classList.toggle("on",b.getAttribute("data-lang-set")===LANG);
+  });
   document.getElementById("tabGames").onclick=function(){setView("games")};
   document.getElementById("tabStand").onclick=function(){setView("standings")};
   document.getElementById("tabTeams").onclick=function(){setView("teams")};
