@@ -125,6 +125,14 @@ Object.entries(linesRaw).forEach(([id, v]) => {
   if (a.length >= 4 && h.length >= 4) lines[id] = [a, h];
 });
 
+/* only keep box scores for games the rendered day blocks show, so a build from a fresh
+   data folder produces the same page as one from a folder with older history */
+const boxesAll = rd(T + 'box.json');
+const windowIds = new Set();
+Object.values(days).forEach(list => (list || []).forEach(g => windowIds.add(String(g.id))));
+const boxesWindow = {};
+windowIds.forEach(id => { if (boxesAll[id]) boxesWindow[id] = boxesAll[id]; });
+
 const snapshot = {
   generatedAt: new Date().toISOString(),
   ladders: rd(T + 'ladders.json'),
@@ -133,7 +141,7 @@ const snapshot = {
   tstats: rd(T + 'teamstats.json'),
   avatars: rd(T + 'avs.json'),
   lines,
-  boxes: rd(T + 'box.json'),
+  boxes: boxesWindow,
   leaders: rd(T + 'leaders.json'),
   days,
   season,

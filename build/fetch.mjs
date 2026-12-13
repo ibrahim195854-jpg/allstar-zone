@@ -192,12 +192,38 @@ console.log('standings', stand && stand.children ? 'ok' : 'FAILED');
 /* 7. team schedules */
 fs.mkdirSync(T + 'sched', { recursive: true });
 let schedOk = 0;
+const playedDays = new Set();
 for (const t of teamList) {
   const j = await get(`${BASE}/teams/${t.id}/schedule`);
-  if (j && j.events) { wr(T + 'sched/' + t.id + '.json', j); schedOk++; }
+  if (j && j.events) {
+    wr(T + 'sched/' + t.id + '.json', j); schedOk++;
+    j.events.forEach(ev => {
+      const c = (ev.competitions || [])[0] || {}, ty = ((c.status || {}).type) || {};
+      if (ty.state === 'post' && ev.date) playedDays.add(etKey(new Date(ev.date)));
+    });
+  }
   await sleep(110);
 }
 console.log('team schedules', schedOk, '/', teamList.length);
+
+/* quarter lines for every played game of the season. A data folder that already holds the
+   season's scoreboards costs nothing here; a fresh clone sweeps them once (~2 min). */
+let swept = 0;
+for (const d of [...playedDays].sort()) {
+  if (boards[d] || fs.existsSync(T + 'sb_' + d + '.json')) continue;
+  const j = await get(`${BASE}/scoreboard?dates=${d}`);
+  if (j) {
+    wr(T + 'sb_' + d + '.json', j);
+    (j.events || []).forEach(ev => {
+      const g = boardGame(ev);
+      if (g.home && g.away) lines[g.id] = { date: g.date, state: g.state, detail: g.detail, day: g.day, home: g.home, away: g.away };
+    });
+    swept++;
+  }
+  await sleep(90);
+}
+if (swept) wr(T + 'lines.json', lines);
+console.log('season scoreboard sweep', swept, 'days, quarter lines', Object.keys(lines).length);
 
 /* 8. player season stats (all athletes with a line, 5 pages) */
 let namesByCat = {};
@@ -286,6 +312,47 @@ Object.entries(rostersBio).forEach(([ab, t]) => {
 });
 wr(T + 'teamstats.json', tstats);
 console.log('players', Object.keys(players).length, 'team stat tables', Object.keys(tstats.teams).length);
+
+/* 11. images: team logos and the headshots the ladders show, inlined as data URIs so the
+   page carries no CDN URLs. The small optimised copies committed in build/assets are used
+   when present; otherwise they are downloaded from ESPN and resized by ESPN's own combiner. */
+const ASSETS = new URL('./assets/', import.meta.url).pathname;
+async function dataURI(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'image/*' } });
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+  const ct = r.headers.get('content-type') || 'image/png';
+  return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64');
+}
+const seeded = {};
+['logos', 'avs'].forEach(k => { try { seeded[k] = JSON.parse(fs.readFileSync(ASSETS + k + '.json', 'utf8')); } catch (e) { seeded[k] = null; } });
+
+if (seeded.logos && Object.keys(seeded.logos).length) {
+  wr(T + 'logos.json', seeded.logos);
+  console.log('team logos from build/assets', Object.keys(seeded.logos).length);
+} else {
+  const logos = {};
+  for (const t of teamList) {
+    const ab = t.abbreviation;
+    try { logos[ab] = await dataURI(`https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/${ab.toLowerCase()}.png&w=64&h=64&scale=crop&cquality=80`); }
+    catch (e) { fails.push('logo ' + ab + ' :: ' + e.message); }
+    await sleep(60);
+  }
+  if (Object.keys(logos).length) { wr(T + 'logos.json', logos); console.log('team logos downloaded', Object.keys(logos).length); }
+}
+
+if (seeded.avs && Object.keys(seeded.avs).length) {
+  wr(T + 'avs.json', seeded.avs);
+  console.log('player headshots from build/assets', Object.keys(seeded.avs).length);
+} else {
+  const avs = {}, ids = new Set();
+  Object.values(ladders).forEach(rows => (rows || []).forEach(r => { if (r.id) ids.add(r.id); }));
+  for (const id of ids) {
+    try { avs[id] = await dataURI(`https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/${id}.png&w=96&h=96&scale=crop&cquality=80`); }
+    catch (e) { fails.push('headshot ' + id + ' :: ' + e.message); }
+    await sleep(60);
+  }
+  if (Object.keys(avs).length) { wr(T + 'avs.json', avs); console.log('player headshots downloaded', Object.keys(avs).length); }
+}
 
 /* summary */
 const finalCount = Object.values(tstats.teams).reduce((n, t) => n + t.rows.length, 0);
