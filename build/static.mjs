@@ -118,10 +118,10 @@ export function buildStatic(snapshot) {
     const st = rows.filter(r => r.s), bn = rows.filter(r => !r.s);
     return `<section class="pteam"><div class="pth"><span class="lgimg tl-${esc(team.ab)}"></span>` +
       `<span class="ptn">${tlk(team.ab, esc(full(team.ab)))}</span><span class="pts">${esc(team.score)}</span></div>` +
-      `<div class="ptscroll"><div class="ptwrap"><table class="ptab"><thead><tr><th class="pn">Player</th>` +
+      `<div class="ptscroll"><div class="ptwrap"><table class="ptab"><thead><tr><th class="pn" data-i18n="bPlayer">Player</th>` +
       PCOLS.map(c => `<th>${esc(c[0])}</th>`).join('') + '</tr></thead><tbody>' +
-      (st.length ? `<tr class="grp"><td colspan="12"><span class="glab">Starters</span></td></tr>` + st.map(line).join('') : '') +
-      (bn.length ? `<tr class="grp"><td colspan="12"><span class="glab">Bench</span></td></tr>` + bn.map(line).join('') : '') +
+      (st.length ? `<tr class="grp"><td colspan="12"><span class="glab" data-i18n="bStarters">Starters</span></td></tr>` + st.map(line).join('') : '') +
+      (bn.length ? `<tr class="grp"><td colspan="12"><span class="glab" data-i18n="bBench">Bench</span></td></tr>` + bn.map(line).join('') : '') +
       '</tbody></table></div></div></section>';
   }
   function boxCard(b, compact) {
@@ -154,14 +154,14 @@ export function buildStatic(snapshot) {
     return `<article class="bcard" id="box-${esc(b.id)}">` +
       `<div class="bhead">${chip(a, aLose)}<span class="bdiv"></span>${chip(h, hLose)}` +
       `<div class="bdate">${esc(fmtShort(b.date))}</div></div>` +
-      `<table class="bq"><thead><tr><th>Team</th>${heads}<th>Final</th></tr></thead><tbody>${qrow(a, aLose)}${qrow(h, hLose)}</tbody></table>` +
-      `<div class="bsec">Team totals</div>` +
-      `<table class="bst"><thead><tr><th>Team</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>REB</th><th>AST</th><th>TO</th></tr></thead>` +
+      `<table class="bq"><thead><tr><th data-i18n="bTeam">Team</th>${heads}<th data-i18n="final">Final</th></tr></thead><tbody>${qrow(a, aLose)}${qrow(h, hLose)}</tbody></table>` +
+      `<div class="bsec" data-i18n="bTotals">Team totals</div>` +
+      `<table class="bst"><thead><tr><th data-i18n="bTeam">Team</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>REB</th><th>AST</th><th>TO</th></tr></thead>` +
       `<tbody>${tsRow(a, 'away')}${tsRow(h, 'home')}</tbody></table>` +
       (compact
-        ? `<div class="bsec">Players</div><div class="ptabs">` +
+        ? `<div class="bsec" data-i18n="players">Players</div><div class="ptabs">` +
           ptab(a, (b.pl || {}).away) + ptab(h, (b.pl || {}).home) + `</div>`
-        : `<div class="bsec">Top scorers</div>` + topRow(a, 'away') + topRow(h, 'home')) +
+        : `<div class="bsec" data-i18n="bTop">Top scorers</div>` + topRow(a, 'away') + topRow(h, 'home')) +
       `</article>`;
   }
   const LEADERS = [['Points', 'Points per game', 'points'], ['Rebounds', 'Rebounds per game', 'rebounds'],
@@ -465,7 +465,7 @@ export function buildStatic(snapshot) {
         tstats = `<details class="tstats"><summary>Top Stats</summary>` +
           `<div class="snote">${esc(snapshot.tstats.season)} \u00b7 ESPN` +
           (tst.noStats ? ` \u00b7 ${tst.noStats} yet to play` : '') + `</div>` +
-          `<table class="stbl"><thead><tr><th class="pn">Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th></tr></thead><tbody>` +
+          `<table class="stbl"><thead><tr><th class="pn" data-i18n="bPlayer">Player</th><th>GP</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th></tr></thead><tbody>` +
           tst.rows.map(r => `<tr><td class="pn"><span class="lgimg tl-${esc(e.abbr)}"></span>${plk(e.abbr, r[0])}</td>` +
             `<td>${r[1]}</td>` + cell(r[2], r[2] === bp) + cell(r[3], r[3] === br) + cell(r[4], r[4] === ba) +
             cell(r[5], r[5] === bs) + cell(r[6], r[6] === bb) +

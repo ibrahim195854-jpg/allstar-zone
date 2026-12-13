@@ -753,19 +753,20 @@ html.js #viewGames .hubrail{margin-top:14px}
 /* ================= realapp-style shell ================= */
 .shellrail{display:none}
 @media(min-width:1024px){
-  .shellrail{display:flex;position:fixed;left:0;top:0;bottom:0;width:64px;z-index:70;flex-direction:column;
+  .shellrail{display:flex;position:fixed;left:0;top:0;bottom:0;width:80px;z-index:70;flex-direction:column;
     align-items:center;gap:4px;padding:12px 0;background:#0a1017;border-right:1px solid var(--line)}
   header,.tabs{max-width:none}
-  header{padding:12px 26px 12px 84px}
-  .tabs{padding:10px 26px 0 84px}
-  .wrap{max-width:none;margin:0;padding:0 26px 56px 84px}
-  footer{max-width:none;padding:22px 26px 0 84px}
+  header{padding:12px 26px 12px 100px}
+  .tabs{padding:10px 26px 0 100px}
+  .wrap{max-width:none;margin:0;padding:0 26px 56px 100px}
+  footer{max-width:none;padding:22px 26px 0 100px}
 }
 .shellrail .rlogo{width:36px;height:36px;border-radius:10px;background:linear-gradient(160deg,var(--acc2),var(--acc));
   display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;text-decoration:none;
   letter-spacing:-.5px;margin:0 0 8px}
-.shellrail .rl{display:flex;flex-direction:column;align-items:center;gap:3px;width:54px;padding:8px 0 6px;border-radius:11px;
-  color:var(--tx3);text-decoration:none;font-size:10.5px;font-weight:700;letter-spacing:.2px;text-align:center}
+.shellrail .rl{display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;padding:8px 0 6px;border-radius:11px;
+  color:var(--tx3);text-decoration:none;font-size:10px;font-weight:700;letter-spacing:0;text-align:center}
+.shellrail .rl span{white-space:nowrap}
 .shellrail .rl:hover{background:var(--w06);color:var(--tx)}
 .shellrail .rl.on{color:#fff;background:var(--w09)}
 .shellrail .rl svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;
@@ -1009,6 +1010,9 @@ html[data-theme="light"] .skel{background:linear-gradient(100deg,rgba(255,255,25
     background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(248,250,255,.96))}
   .sheet,.shead,.menu .mpanel{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 }
+/* the menu sits over live content, so it needs to be readable, not see-through */
+.menu .mpanel{background:rgba(18,23,37,.985)}
+html[data-theme="light"] .menu .mpanel{background:rgba(255,255,255,.99)}
 /* phones: the open box score gets the width back from nested padding */
 @media(max-width:519px){
   #gamesList details.gcard[open]{margin:0 -6px;padding-left:6px;padding-right:6px}

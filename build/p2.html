@@ -1,12 +1,12 @@
 <body>
 <nav class="shellrail" aria-label="Sections">
   <a class="rlogo" href="#todaySec" aria-label="AllStar Zone">AZ</a>
-  <a class="rl on" href="#todaySec" data-view="games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 4v16"/></svg>Games</a>
-  <a class="rl" href="#standSec" data-view="standings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Standings</a>
-  <a class="rl" href="#statsSec" data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg>Stats</a>
-  <a class="rl" href="#teamsSec" data-view="teams"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>Teams</a>
+  <a class="rl on" href="#todaySec" data-view="games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 4v16"/></svg><span data-i18n="games">Games</span></a>
+  <a class="rl" href="#standSec" data-view="standings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="standings">Standings</span></a>
+  <a class="rl" href="#statsSec" data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg><span data-i18n="statLbl">Stats</span></a>
+  <a class="rl" href="#teamsSec" data-view="teams"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg><span data-i18n="teams">Teams</span></a>
   <span class="rsep"></span>
-  <a class="rl" href="#seasonSec" data-view="season"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Season</a>
+  <a class="rl" href="#seasonSec" data-view="season"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="season">Season</span></a>
 </nav>
 <header>
   <div class="hbar">
@@ -18,7 +18,7 @@
       <div class="mpanel"><a href="#todaySec" data-i18n="today">Today</a><a href="#seasonSec" data-i18n="season">Season</a><a href="#statsSec" data-i18n="statLbl">Stats</a><a href="#standSec" data-i18n="standings">Standings</a><a href="#teamsSec" data-i18n="teams">Teams</a>
         <div class="mctl">
           <div class="mset"><span data-i18n="themeLbl">Theme</span><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></div>
-          <div class="mset"><span data-i18n="langLbl">Language</span><button data-lang-set="en">EN</button><button data-lang-set="de">DE</button><button data-lang-set="fr">FR</button></div>
+          <div class="mset"><span data-i18n="langLbl">Language</span><button data-lang-set="en">EN</button><button data-lang-set="de">DE</button><button data-lang-set="fr">FR</button><button data-lang-set="es">ES</button></div>
         </div></div>
     </details>
   </div>
@@ -128,7 +128,7 @@ var S = {
   noPlayer:"That player has no page yet", noStats:"No ESPN stat line for this player yet this season.",
   ageLbl:"Age", rookie:"Rookie", yrs:"yrs",
   ldPoints:"Points", ldRebounds:"Rebounds", ldAssists:"Assists", ldSteals:"Steals", ldBlocks:"Blocks", ldThrees:"Three-pointers",
-  perGame:"per game", statsNote:"League leaders per game, qualified players only, from ESPN's season leaders.",
+  perGame:"per game", statsNote:"League leaders per game, qualified players only, from ESPN's season leaders.", bTeam:"Team", bTotals:"Team totals", bPlayer:"Player", bStarters:"Starters", bBench:"Bench", bTotal:"Total", bLoading:"Box score loading\u2026", bUnavail:"Box score not available yet", bTop:"Top scorers",
 };
 
 var DICTS = {
@@ -161,7 +161,7 @@ var DICTS = {
   noPlayer:"Für diesen Spieler gibt es noch keine Seite", noStats:"Noch keine ESPN-Statistik für diesen Spieler in dieser Saison.",
   ageLbl:"Alter", rookie:"Rookie", yrs:"Jahre",
   ldPoints:"Punkte", ldRebounds:"Rebounds", ldAssists:"Assists", ldSteals:"Steals", ldBlocks:"Blocks", ldThrees:"Dreier",
-  perGame:"pro Spiel", statsNote:"Liga-Bestwerte pro Spiel, nur qualifizierte Spieler, aus den ESPN-Saisonbesten.",
+  perGame:"pro Spiel", statsNote:"Liga-Bestwerte pro Spiel, nur qualifizierte Spieler, aus den ESPN-Saisonbesten.", bTeam:"Team", bTotals:"Team-Gesamtwerte", bPlayer:"Spieler", bStarters:"Starter", bBench:"Bank", bTotal:"Gesamt", bLoading:"Boxscore wird geladen\u2026", bUnavail:"Boxscore noch nicht verf\u00fcgbar", bTop:"Topscorer",
  },
  fr: {
   brandSub:"Scores et classements NBA", games:"Matchs", standings:"Classements", teams:"Équipes", players:"Joueurs", noTeams:"Pas encore d'équipes",
@@ -191,11 +191,42 @@ var DICTS = {
   noPlayer:"Ce joueur n'a pas encore de page", noStats:"Pas encore de statistiques ESPN pour ce joueur cette saison.",
   ageLbl:"Âge", rookie:"Rookie", yrs:"ans",
   ldPoints:"Points", ldRebounds:"Rebonds", ldAssists:"Passes", ldSteals:"Interceptions", ldBlocks:"Contres", ldThrees:"Trois points",
-  perGame:"par match", statsNote:"Meilleures moyennes de la ligue, joueurs qualifiés uniquement, d'après ESPN.",
+  perGame:"par match", statsNote:"Meilleures moyennes de la ligue, joueurs qualifiés uniquement, d'après ESPN.", bTeam:"\u00c9quipe", bTotals:"Totaux d\u2019\u00e9quipe", bPlayer:"Joueur", bStarters:"Titulaires", bBench:"Rempla\u00e7ants", bTotal:"Total", bLoading:"Feuille de match en cours de chargement\u2026", bUnavail:"Feuille de match pas encore disponible", bTop:"Meilleurs marqueurs",
+ },
+ es: {
+  brandSub:"Resultados y clasificaciones NBA", games:"Partidos", standings:"Clasificación", teams:"Equipos", players:"Jugadores", noTeams:"Aún no hay equipos",
+  tstats:"Mejores estadísticas", hdGp:"PJ", hdPpg:"PPP", hdRpg:"RPP", hdApg:"APP", hdSpg:"ROB", hdBpg:"TAP", yetToPlay:"sin jugar aún",
+  today:"Hoy", prevDay:"Día anterior", nextDay:"Día siguiente", east:"Este", west:"Oeste", confTitle:"Clasificación por conferencia",
+  hdN:"#", hdTeam:"Equipo", hdW:"G", hdL:"P", hdPct:"PCT", hdGb:"DIF", hdStrk:"RACHA",
+  final:"Final", live:"En vivo", ot:"PR", tipOff:"Salto inicial",
+  playoff:"Puestos de playoffs", playin:"Play-in",
+  loading:"Cargando…", noGames:"No hay partidos este día",
+  err:"No se pueden cargar los datos ahora", retry:"Reintentar",
+  offline:"Sin conexión. Copia guardada del", liveNote:"Datos en vivo de ESPN",
+  upd:"Actualizado", src:"AllStar Zone · Datos de ESPN", tzNote:"Todas las horas: {tz}",
+  record:"Balance", seed:"Puesto", streak:"Racha", last10:"Últimos 10",
+  recent:"Últimos resultados", next:"Próximo partido", noRecent:"Aún no hay resultados",
+  vs:"vs", home:"local", away:"visitante", w:"G", l:"P", gp:"partidos",
+  season:"Temporada", rec:"Balance", loadingTeam:"Cargando equipo…",
+  nextUp:"A continuación", noUpcoming:"No hay próximos partidos",
+  modeDay:"Hoy", modePast:"Resultados", modeUpcoming:"Próximos",
+  gamesCount:"partidos", gamesCount1:"1 partido", noSeason:"No hay partidos en este filtro",
+  seeUpcoming:"Ver próximos",
+  offTitle:"Estas cifras no son en vivo", offBody:"La página no llega a ESPN, así que esta es una copia guardada del",
+  noTeam:"No se puede cargar este equipo",
+  following:"Siguiendo", regularSeason:"Temporada regular", themeLbl:"Tema", langLbl:"Idioma", statLbl:"Estadísticas", noUpcomingGame:"Sin próximo partido",
+  follEmpty:"Aún no sigues ningún equipo. Abre un equipo en Clasificación y toca la estrella para guardar sus partidos aquí.",
+  follNone:"No hay próximos partidos de tus equipos.",
+  boxOn:"Estadísticas del partido en ESPN",
+  noPlayer:"Ese jugador aún no tiene página", noStats:"Aún no hay una línea de ESPN para este jugador esta temporada.",
+  ageLbl:"Edad", rookie:"Novato", yrs:"años",
+  ldPoints:"Puntos", ldRebounds:"Rebotes", ldAssists:"Asistencias", ldSteals:"Robos", ldBlocks:"Tapones", ldThrees:"Triples",
+  perGame:"por partido", statsNote:"Líderes de la liga por partido, solo jugadores clasificados, según los líderes de temporada de ESPN.", bTeam:"Equipo", bTotals:"Totales del equipo", bPlayer:"Jugador", bStarters:"Titulares", bBench:"Suplentes", bTotal:"Total", bLoading:"Cargando estad\u00edsticas del partido\u2026", bUnavail:"Estad\u00edsticas del partido a\u00fan no disponibles", bTop:"M\u00e1ximos anotadores",
  }
 };
 var LANG = "en";
 function t(k){var d=DICTS[LANG]||S;return d[k]!=null?d[k]:(S[k]!=null?S[k]:k)}
+function tl(k){return t(k)}
 function setLang(v){
   if(!DICTS[v])v="en";
   LANG=v;
@@ -281,7 +312,7 @@ function tzNoteText(){return t("tzNote").replace("{tz}",TZ_LABEL)}
 
 function ymd(d){var m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);return d.getFullYear()+m+day}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function loc(){return LANG==="de"?"de-DE":(LANG==="fr"?"fr-FR":"en-US")}
+function loc(){return LANG==="de"?"de-DE":(LANG==="fr"?"fr-FR":(LANG==="es"?"es-ES":"en-US"))}
 function teamName(abbr,full){
   return full?fullNameCache[abbr]||abbr:shortNameCache[abbr]||abbr;
 }

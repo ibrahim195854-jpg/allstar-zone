@@ -408,7 +408,7 @@ function teamSheetHTML(abbr,id){
     body+='<details class="tstats"><summary>'+esc(t("tstats"))+"</summary>"+
       '<div class="snote">'+esc(SNAPSHOT.tstats.season)+" \u00b7 ESPN"+
       (tst.noStats?" \u00b7 "+tst.noStats+" "+esc(t("yetToPlay")):"")+"</div>"+
-      '<table class="stbl"><thead><tr><th class="pn">Player</th><th>'+esc(t("hdGp"))+"</th><th>"+esc(t("hdPpg"))+
+      '<table class="stbl"><thead><tr><th class="pn">'+esc(tl("bPlayer"))+'</th><th>'+esc(t("hdGp"))+"</th><th>"+esc(t("hdPpg"))+
       "</th><th>"+esc(t("hdRpg"))+"</th><th>"+esc(t("hdApg"))+"</th><th>"+esc(t("hdSpg"))+"</th><th>"+esc(t("hdBpg"))+"</th></tr></thead><tbody>"+
       tst.rows.map(function(r){
         return '<tr><td class="pn">'+logoHTML(rAb)+plLink(rAb,r[0])+"</td><td>"+r[1]+"</td>"+
@@ -739,13 +739,13 @@ function boxCardHTML(gid,sum,live,withId){
     var st=rows.filter(function(r){return r.s}), bn=rows.filter(function(r){return !r.s});
     return '<section class="pteam"><div class="pth">'+logoHTML(t.abbr)+
       '<span class="ptn">'+tlink(t.id,t.abbr,esc(teamName(t.abbr,true)))+'</span><span class="pts">'+esc(t.score==null?"-":t.score)+"</span></div>"+
-      '<div class="ptscroll"><div class="ptwrap"><table class="ptab"><thead><tr><th class="pn">Player</th>'+
+      '<div class="ptscroll"><div class="ptwrap"><table class="ptab"><thead><tr><th class="pn">'+esc(tl("bPlayer"))+'</th>'+
       PCOLS.map(function(c){return "<th>"+esc(c[0])+"</th>"}).join("")+"</tr></thead><tbody>"+
-      (st.length?'<tr class="grp"><td colspan="12"><span class="glab">Starters</span></td></tr>'+st.map(line).join(""):"")+
-      (bn.length?'<tr class="grp"><td colspan="12"><span class="glab">Bench</span></td></tr>'+bn.map(line).join(""):"")+
+      (st.length?'<tr class="grp"><td colspan="12"><span class="glab">'+esc(tl("bStarters"))+'</span></td></tr>'+st.map(line).join(""):"")+
+      (bn.length?'<tr class="grp"><td colspan="12"><span class="glab">'+esc(tl("bBench"))+'</span></td></tr>'+bn.map(line).join(""):"")+
       "</tbody></table></div></div></section>";
   }
-  var totalLabel=live?"Total":"Final";
+  var totalLabel=live?tl("bTotal"):tl("final");
   function chip(t,lose){
     return '<div class="btm">'+logoHTML(t.abbr)+'<span class="bab">'+tlink(t.id,t.abbr,esc(t.abbr))+'</span>'+
       '<span class="bsc2'+(lose?' lose':'')+'">'+esc(t.score==null?"-":t.score)+"</span></div>";
@@ -753,12 +753,12 @@ function boxCardHTML(gid,sum,live,withId){
   return '<article class="bcard"'+(withId?' id="box-'+esc(gid)+'"':"")+' data-live="1">'+
     '<div class="bhead">'+chip(a,aLose)+'<span class="bdiv"></span>'+chip(h,hLose)+'<div class="bdate">'+
     esc(comp.date?fmtShortDate(comp.date):"")+"</div></div>"+
-    '<table class="bq"><thead><tr><th>Team</th>'+heads+"<th>"+totalLabel+"</th></tr></thead><tbody>"+
+    '<table class="bq"><thead><tr><th>'+esc(tl("bTeam"))+'</th>'+heads+"<th>"+totalLabel+"</th></tr></thead><tbody>"+
     qrow(a,aLose)+qrow(h,hLose)+"</tbody></table>"+
-    '<div class="bsec">Team totals</div>'+
-    '<table class="bst"><thead><tr><th>Team</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>REB</th><th>AST</th><th>TO</th></tr></thead><tbody>'+
+    '<div class="bsec">'+esc(tl("bTotals"))+'</div>'+
+    '<table class="bst"><thead><tr><th>'+esc(tl("bTeam"))+'</th><th>FG</th><th>FG%</th><th>3P</th><th>3P%</th><th>FT</th><th>REB</th><th>AST</th><th>TO</th></tr></thead><tbody>'+
     tsRow(a,"away")+tsRow(h,"home")+"</tbody></table>"+
-    '<div class="bsec">Players</div><div class="ptabs">'+ptabHTML(a)+ptabHTML(h)+"</div></article>";
+    '<div class="bsec">'+esc(tl("players"))+'</div><div class="ptabs">'+ptabHTML(a)+ptabHTML(h)+"</div></article>";
 }
 function espnGameURL(id){return "https://www.espn.com/nba/game/_/gameId/"+encodeURIComponent(String(id))}
 function boxPlaceholderHTML(g,msg){
@@ -779,7 +779,7 @@ function fillBox(gid,msg){
     var live=boxGState[gid]==="in";
     node.innerHTML=boxCache[gid]
       ? boxCardHTML(gid,boxCache[gid],live,withId)
-      : boxPlaceholderHTML(boxGame[gid],msg||"Box score loading\u2026");
+      : boxPlaceholderHTML(boxGame[gid],msg||tl("bLoading"));
   }
 }
 function fillFromStatic(g,card){
@@ -827,7 +827,7 @@ function ensureBoxes(games){
       fillBox(gid);
     }).catch(function(){
       boxFail[gid]=(boxFail[gid]||0)+1;
-      fillBox(gid,boxFail[gid]>3?"Box score not available yet":"Box score loading\u2026");
+      fillBox(gid,boxFail[gid]>3?tl("bUnavail"):tl("bLoading"));
     }).then(function(){delete boxBusy[gid]});
   });
 }
@@ -856,7 +856,7 @@ function renderTeams(){
 }
 function setView(v){
   state.view=v;renderChrome();
-  if(v==="standings")loadStandings();
+  if(v==="standings"){if(state.stand)renderStandings();else loadStandings()}
   else if(v==="teams")renderTeams();
   else if(v==="stats")renderStats();
   else if(v==="season"){if(state.mode!=="past")setMode("past")}
