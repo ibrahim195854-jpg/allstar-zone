@@ -56,6 +56,7 @@
         <summary><span class="fstar">&#9733;</span><span id="follLabel">Following</span><span class="fchev"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="fbody" id="follBody"></div>
       </details>
+      <div class="livenow" id="liveNow" hidden></div>
       <div class="follhint" id="follHint" hidden><span class="fstar">&#9733;</span><span data-i18n="follHint">Follow a team to pin its games</span></div>
       <div id="gamesList"></div>
     </div>
@@ -130,7 +131,7 @@ var S = {
   seeUpcoming:"See upcoming",
   offTitle:"These are not live numbers", offBody:"The page can't reach ESPN, so this is a saved copy from",
   noTeam:"Can't load this team",
-  following:"Following", regularSeason:"Regular season", themeLbl:"Theme", langLbl:"Language", statLbl:"Stats", noUpcomingGame:"No upcoming game",
+  following:"Following", liveNow:"Live now", regularSeason:"Regular season", themeLbl:"Theme", langLbl:"Language", statLbl:"Stats", noUpcomingGame:"No upcoming game",
   follEmpty:"No teams followed yet. Open a team from Standings and tap the star to keep its games here.",
   follNone:"No upcoming games for your teams.",
   boxOn:"Box score on ESPN", bxShort:"Box score",
@@ -163,7 +164,7 @@ var DICTS = {
   seeUpcoming:"Kommende ansehen",
   offTitle:"Das sind keine Live-Zahlen", offBody:"Die Seite erreicht ESPN nicht, das ist eine gespeicherte Kopie von",
   noTeam:"Team lässt sich nicht laden",
-  following:"Gefolgt", regularSeason:"Reguläre Saison", themeLbl:"Design", langLbl:"Sprache", statLbl:"Statistiken", noUpcomingGame:"Kein kommendes Spiel",
+  following:"Gefolgt", liveNow:"Jetzt live", regularSeason:"Reguläre Saison", themeLbl:"Design", langLbl:"Sprache", statLbl:"Statistiken", noUpcomingGame:"Kein kommendes Spiel",
   follEmpty:"Noch keine Teams gefolgt. Öffne ein Team unter Tabellen und tippe auf den Stern, um seine Spiele hier zu behalten.",
   follNone:"Keine kommenden Spiele für deine Teams.",
   boxOn:"Spielbericht auf ESPN", bxShort:"Spielbericht",
@@ -193,7 +194,7 @@ var DICTS = {
   seeUpcoming:"Voir les matchs à venir",
   offTitle:"Ce ne sont pas des chiffres en direct", offBody:"La page n'atteint pas ESPN, voici une copie enregistrée du",
   noTeam:"Impossible de charger cette équipe",
-  following:"Suivis", regularSeason:"Saison régulière", themeLbl:"Thème", langLbl:"Langue", statLbl:"Stats", noUpcomingGame:"Aucun match à venir",
+  following:"Suivis", liveNow:"En direct", regularSeason:"Saison régulière", themeLbl:"Thème", langLbl:"Langue", statLbl:"Stats", noUpcomingGame:"Aucun match à venir",
   follEmpty:"Aucune équipe suivie. Ouvrez une équipe dans Classements et touchez l'étoile pour garder ses matchs ici.",
   follNone:"Aucun match à venir pour vos équipes.",
   boxOn:"Feuille de match sur ESPN", bxShort:"Feuille de match",
@@ -223,7 +224,7 @@ var DICTS = {
   seeUpcoming:"Ver próximos",
   offTitle:"Estas cifras no son en vivo", offBody:"La página no llega a ESPN, así que esta es una copia guardada del",
   noTeam:"No se puede cargar este equipo",
-  following:"Siguiendo", regularSeason:"Temporada regular", themeLbl:"Tema", langLbl:"Idioma", statLbl:"Estadísticas", noUpcomingGame:"Sin próximo partido",
+  following:"Siguiendo", liveNow:"En vivo ahora", regularSeason:"Temporada regular", themeLbl:"Tema", langLbl:"Idioma", statLbl:"Estadísticas", noUpcomingGame:"Sin próximo partido",
   follEmpty:"Aún no sigues ningún equipo. Abre un equipo en Clasificación y toca la estrella para guardar sus partidos aquí.",
   follNone:"No hay próximos partidos de tus equipos.",
   boxOn:"Estadísticas del partido en ESPN", bxShort:"Estadísticas",

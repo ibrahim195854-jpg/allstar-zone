@@ -87,8 +87,7 @@ function renderStrip(){
   var cap=document.getElementById("dateCap");
   /* the zone note lives in the footer on phones, where the caption line is shared with the mode links */
   if(cap)cap.innerHTML=esc(fmtDay(state.date))+'<span class="cap-tz"> \u00b7 '+esc(tzNoteText())+'</span>';
-  var day=state.sbCache[localKey(state.date)];
-  var n=day&&day.games?day.games.filter(function(g){return g.state==="in"}).length:0;
+  var n=liveGamesAll().length;
   var pill=document.getElementById("livePill"),num=document.getElementById("liveN");
   if(pill){pill.classList.toggle("on",n>0);pill.classList.toggle("off",n===0)}
   if(num)num.textContent=String(n);
@@ -119,6 +118,36 @@ function renderFollowing(){
       "</span></div>";
   }).join("");
   el.innerHTML=html||'<div class="fempty">'+esc(t("follNone"))+'</div>';
+}
+/* every game still in progress in the data window, including one that started before midnight */
+function liveGamesAll(){
+  var seen={},out=[];
+  function take(k){
+    var arr=null,c=state.sbCache[k];
+    if(c&&c.games)arr=c.games;
+    else if(SNAPSHOT&&SNAPSHOT.days&&SNAPSHOT.days[k])arr=SNAPSHOT.days[k];
+    if(!arr)return;
+    arr.forEach(function(g){if(!g||g.state!=="in"||seen[g.id])return;seen[g.id]=1;out.push({g:g,k:k})});
+  }
+  if(SNAPSHOT&&SNAPSHOT.days)Object.keys(SNAPSHOT.days).forEach(take);
+  Object.keys(state.sbCache||{}).forEach(take);
+  return out;
+}
+/* a live game leaves this list the moment its state stops being in */
+function renderLiveNow(){
+  var el=document.getElementById("liveNow");if(!el)return;
+  var live=liveGamesAll();
+  if(!live.length){el.hidden=true;el.innerHTML="";return}
+  el.hidden=false;
+  el.innerHTML='<div class="lh"><span class="dot"></span>'+esc(t("liveNow"))+"</div>"+live.map(function(x){
+    var g=x.g,a=g.away||{},h=g.home||{};
+    return '<div class="lrow" data-day="'+esc(x.k)+'" data-gid="'+esc(g.id)+'">'+
+      '<span class="mlogo lgimg tl-'+esc(a.abbr||"")+'"></span><span>'+esc(a.abbr||"")+'</span>'+
+      '<span class="lsc">'+esc(a.score||"")+'</span><span class="lsep">\u2013</span>'+
+      '<span class="lsc">'+esc(h.score||"")+'</span>'+
+      '<span class="mlogo lgimg tl-'+esc(h.abbr||"")+'"></span><span>'+esc(h.abbr||"")+'</span>'+
+      statusChip(g)+"</div>";
+  }).join("");
 }
 function timeParts(iso){
   var parts=new Intl.DateTimeFormat(loc(),{hour:"numeric",minute:"2-digit",timeZone:TZ_LOCAL}).formatToParts(new Date(iso));
@@ -166,8 +195,8 @@ function cardInner(g){
 }
 function gameCard(g){
   var inner=cardInner(g),cls="gcard"+(g.state==="in"?" live":"");
-  if(g.state==="pre")return '<div class="'+cls+'"><div class="gsum">'+inner+"</div></div>";
-  return '<details class="'+cls+'"><summary class="gsum">'+inner+"</summary>"+
+  if(g.state==="pre")return '<div class="'+cls+'" data-gid="'+esc(g.id)+'"><div class="gsum">'+inner+"</div></div>";
+  return '<details class="'+cls+'" data-gid="'+esc(g.id)+'"><summary class="gsum">'+inner+"</summary>"+
     '<div class="gmbox"><a class="gback" href="#todaySec">&#8249; '+esc(t("games"))+'</a><div class="livebox" data-livebox="'+esc(g.id)+'"></div></div></details>';
 }
 function leagueCard(games){
@@ -221,6 +250,7 @@ function renderGames(){
   }
   renderStrip();
   renderFollowing();
+  renderLiveNow();
 }
 
 /* ---------- season list ---------- */
@@ -1027,6 +1057,17 @@ function boot(){
     else if(h==="teamsSec")setView("teams");
   });
   document.getElementById("confEast").onclick=function(){state.conf="east";renderStandings()};
+  /* a row in the live list jumps to that game's day and opens its card */
+  var ln=document.getElementById("liveNow");
+  if(ln)ln.onclick=function(ev){
+    var r=ev.target;
+    while(r&&r!==ln&&String(r.className||"").indexOf("lrow")<0)r=r.parentElement;
+    if(!r||r===ln)return;
+    var k=r.getAttribute("data-day"),gid=r.getAttribute("data-gid");
+    if(k){state.date=keyDate(k);renderStrip();renderGames();}
+    var card=document.querySelector('#gamesList details.gcard[data-gid="'+gid+'"]');
+    if(card){card.open=true;try{card.scrollIntoView({block:"center"})}catch(e){}}
+  };
   document.getElementById("confWest").onclick=function(){state.conf="west";renderStandings()};
   var gl=document.getElementById("gamesList");
   if(gl)gl.addEventListener("toggle",function(e){

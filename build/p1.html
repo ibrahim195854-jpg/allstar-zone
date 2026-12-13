@@ -547,6 +547,19 @@ details.pv[open] summary:before{content:"\25be"}
 .foll .fchev{margin-inline-start:auto;color:var(--tx3);display:flex;transition:.2s}
 .foll[open] .fchev{transform:rotate(180deg)}
 .foll .fbody{border-top:1px solid var(--w06)}
+/* games still in progress, carried across midnight in their own short list */
+.livenow{margin:0 0 12px;background:linear-gradient(180deg,var(--gradA),var(--gradB));
+  border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.livenow .lh{display:flex;align-items:center;gap:7px;padding:10px 16px;border-bottom:1px solid var(--w06);
+  font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--tx3)}
+.livenow .lh .dot{width:7px;height:7px;border-radius:50%;background:#e8484c;box-shadow:0 0 0 3px rgba(232,72,76,.18)}
+.livenow .lrow{display:flex;align-items:center;gap:7px;padding:10px 16px;border-bottom:1px solid var(--w06);
+  cursor:pointer;font-size:13.5px;font-weight:700}
+.livenow .lrow:last-child{border-bottom:0}
+.livenow .lrow:hover{background:var(--w03)}
+.livenow .lsc{font-variant-numeric:tabular-nums;font-weight:800}
+.livenow .lsep{color:var(--tx3);font-weight:600}
+.livenow .lrow .chip{margin-inline-start:auto}
 .fempty{padding:13px 16px 15px;color:var(--tx3);font-size:13.5px;line-height:1.5}
 
 .lcard{background:linear-gradient(180deg,var(--gradA),var(--gradB));border:1px solid var(--line);
