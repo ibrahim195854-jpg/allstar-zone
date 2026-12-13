@@ -644,6 +644,10 @@ details.gm>summary::marker{content:""}
   .ptab tbody tr:nth-child(even) td.pn{background:#19202b}
   .ptab tr.grp .glab{position:sticky;left:6px}
 }
+/* the sticky name column and its edge fade are painted dark above; light mode needs its own */
+html[data-theme="light"] .ptab th.pn,html[data-theme="light"] .ptab td.pn{background:var(--card)}
+html[data-theme="light"] .ptab tbody tr:nth-child(even) td.pn{background:var(--card)}
+html[data-theme="light"] .ptscroll:after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9))}
 .ptab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:436px}
 .ptab th{font-size:9px;letter-spacing:.4px;text-transform:uppercase;color:var(--tx3);font-weight:700;
   text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
