@@ -234,7 +234,7 @@ export function buildStatic(snapshot) {
     };
     let meta;
     if (live) {
-      meta = `<span class="gtime">${esc('Q' + g.period)}<i>${esc(g.clock)}</i></span><span class="gtv live">Live</span>`;
+      meta = `<span class="gtime">${esc('Q' + g.period)}<i>${esc(g.clock)}</i></span><span class="gtv live" data-i18n="live">Live</span>`;
     } else if (done) {
       meta = `<span class="gscore">${esc(a && a.score != null ? a.score : '-')}<em>-</em>${esc(h && h.score != null ? h.score : '-')}</span><span class="gtv">Final</span>`;
     } else {
