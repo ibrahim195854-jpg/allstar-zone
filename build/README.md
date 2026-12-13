@@ -46,8 +46,15 @@ Node 18 or newer (global `fetch`). No npm dependencies.
   pages are pre-rendered. Only the box scores for the Cairo window are embedded; every other
   finished game opens its box from ESPN on demand in the app, and the no-JavaScript season
   list links each finished game to ESPN's own game page so no row is a dead end. JavaScript adds live refresh, sheets and filters.
-- The pre-rendered date strip is anchored to the build day, so the saved copy opens on the
-  build date until it is rebuilt. Rebuild after midnight Cairo (the 45-minute watcher does this
-  at the first check after the day changes) for it to open on the current day.
+- The pre-rendered date strip is anchored to the day the snapshot was captured on, read from the
+  data itself and falling back to the nearest day that has games when the capture day has none,
+  so a rebuild on any day opens on that day's slate. A saved copy still describes the day it was
+  built, so the page is rebuilt and published twice a day: shortly after Cairo midnight, and
+  again once the last game of the night has finished.
+- The in-page live refresh runs every 30 seconds while a game is on (scores, the box score inside
+  an open game, and the stats/standings panels). It shares one scoreboard response per cycle,
+  makes no requests while the tab is hidden, runs one cycle at a time, and backs off to 60s, 120s,
+  240s and then 300s when ESPN answers with an error, 403 or 429, dropping straight back to 30s
+  when a cycle succeeds or the tab comes back into view.
 - Deploy is a contents API write of the produced file to `index.html` on `main`; the token is
   the vault item "GitHub token (allstar-zone)".

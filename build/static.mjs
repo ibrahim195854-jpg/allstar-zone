@@ -183,10 +183,21 @@ export function buildStatic(snapshot) {
 
 
   /* ---- FotMob-style day view ---- */
-  const todayKey = dayKey(snapshot.generatedAt);
   const daysMap = snapshot.days || {};
+  /* The document describes the day its data was captured on, read off the snapshot rather than
+     hard-coded. If the capture day holds no games at all (an off night, or a build that ran
+     before the slate landed) open on the nearest day that does, so the pre-rendered page can
+     never land on an empty slate. */
+  const capKey = dayKey(snapshot.generatedAt);
+  const gamesOn = k => ((daysMap[k] || []).length > 0);
+  const dayShift = n => { const d = anchor(capKey); d.setUTCDate(d.getUTCDate() + n); return dayKey(d.toISOString()); };
+  let todayKey = capKey;
+  if (!gamesOn(todayKey)) {
+    for (let i = 1; i <= 7 && !gamesOn(todayKey); i++) if (gamesOn(dayShift(i))) todayKey = dayShift(i);
+    for (let i = -1; i >= -7 && !gamesOn(todayKey); i--) if (gamesOn(dayShift(i))) todayKey = dayShift(i);
+  }
   const todayGames = daysMap[todayKey] || [];
-  const captured = fmtDay(todayKey) + ', ' + fmtTime(snapshot.generatedAt);
+  const captured = fmtDay(capKey) + ', ' + fmtTime(snapshot.generatedAt);
   const CHEV = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   const BELL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 14 18 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
 

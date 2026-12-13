@@ -571,7 +571,21 @@ function loadStandings(){
   });
 }
 /* ---------- live refresh: scores, the box score inside a game, and the general stats ---------- */
-var refreshTimer=null, REFRESH_MS=45000, SLOW_MS=300000;
+var refreshTimer=null, REFRESH_MS=30000, SLOW_MS=300000, MAX_BACKOFF_MS=300000;
+var refreshBusy=false, refreshFails=0, refreshNext=0, standAt=0;
+/* guards: one cycle at a time, no network while the tab is hidden, and a slower
+   cadence whenever ESPN answers badly: 30s, 60, 120, 240, then 300 */
+function backoffMs(){
+  if(!refreshFails)return REFRESH_MS;
+  return Math.min(MAX_BACKOFF_MS,REFRESH_MS*Math.pow(2,refreshFails));
+}
+function refreshFailed(e){
+  refreshFails=Math.min(refreshFails+1,6);
+  var m=e&&e.message?String(e.message):"";
+  if(/HTTP (403|429|5\d\d)/.test(m))refreshFails=Math.max(refreshFails,4);
+  if(window.console&&console.warn)console.warn("live refresh slowed to "+backoffMs()+"ms ("+m+")");
+}
+function refreshGood(){refreshFails=0}
 function liveCount(games){return (games||[]).filter(function(g){return g.state==="in"}).length}
 function soonTipoff(games){
   var now=Date.now(), hit=false;
@@ -587,19 +601,22 @@ function maybeAutoRefresh(games){
   clearTimeout(refreshTimer);
   var live=liveCount(games)>0, soon=soonTipoff(games);
   var delay=null;
-  if(live||soon||boxesPending())delay=REFRESH_MS;
+  if(live||soon||boxesPending())delay=backoffMs();
   else if(isToday(state.date)&&(games||[]).some(function(g){return g.state!=="post"}))delay=SLOW_MS;
   if(delay===null)return;
   refreshTimer=setTimeout(refreshQuiet,delay);
 }
 function refreshStandings(){
+  /* the games cycle and the standings tab share one response for 10s */
+  if(state.stand&&Date.now()-standAt<10000)return Promise.resolve(state.stand);
+  standAt=Date.now();
   return getJSON(STAND_API).then(function(j){
     var prev=state.stand;
     state.stand=normStandings(j);indexNames(state.stand);
     renderStandings();renderFollowing();
     if(prev)refreshOpenSheet();
     return state.stand;
-  }).catch(function(){return state.stand});
+  }).catch(function(e){refreshFailed(e);return state.stand});
 }
 function refreshOpenSheet(){
   var sheet=document.getElementById("sheet");
@@ -620,17 +637,27 @@ function refreshTeamSchedule(id){
 }
 function refreshQuiet(){
   clearTimeout(refreshTimer);
-  if(document.hidden){refreshTimer=setTimeout(refreshQuiet,REFRESH_MS);return}
-  var key=localKey(state.date);
-  var jobs=etDaysFor(state.date).map(function(x){
+  /* hidden tab: no requests at all, just look again later */
+  if(document.hidden){refreshTimer=setTimeout(refreshQuiet,Math.max(REFRESH_MS,backoffMs()));return}
+  /* a cycle is already running: never stack them */
+  if(refreshBusy){refreshTimer=setTimeout(refreshQuiet,backoffMs());return}
+  var now=Date.now();
+  if(now<refreshNext){refreshTimer=setTimeout(refreshQuiet,refreshNext-now);return}
+  refreshNext=now+Math.max(10000,Math.round(REFRESH_MS*0.8));
+  var key=localKey(state.date), days=etDaysFor(state.date), failed=0;
+  refreshBusy=true;
+  /* one scoreboard response per ET day, shared by the games list, the inline boxes
+     and the stats/standings panels that this same cycle re-renders */
+  var jobs=days.map(function(x){
     delete state.etCache[x];
     return getJSON(API+"/scoreboard?dates="+x).then(function(j){
       var v=normScoreboard(j);state.etCache[x]=v;return v;
-    });
+    }).catch(function(e){failed++;throw e});
   });
-  Promise.all(jobs).then(function(all){
+  Promise.all(jobs.map(function(p){return p.catch(function(){return null})})).then(function(all){
     var merged=[];
     all.forEach(function(a){if(a)merged=merged.concat(a)});
+    if(failed&&!merged.length)throw new Error("HTTP live refresh failed");
     var games=merged.filter(function(g){return localKey(g.date)===key})
       .sort(function(a,b){return new Date(a.date)-new Date(b.date)});
     var openIds=[].map.call(document.querySelectorAll("#gamesList details.gcard[open]"),function(d){
@@ -647,16 +674,21 @@ function refreshQuiet(){
     });
     window.scrollTo(0,y);
     if(state.team)refreshTeamSchedule(state.team);
+    if(failed)refreshFailed(new Error("HTTP partial scoreboard"));else refreshGood();
     return refreshStandings();
-  }).catch(function(){}).then(function(){
+  }).catch(function(e){
+    refreshFailed(e);
+  }).then(function(){
+    refreshBusy=false;
     var cur=state.sbCache[key];
+    if(refreshFails){refreshTimer=setTimeout(refreshQuiet,backoffMs());return}
     maybeAutoRefresh(cur&&cur.games);
   });
 }
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&refreshTimer){refreshQuiet()}
+  /* back on the tab: drop any backoff and fetch at once */
+  if(!document.hidden){refreshFails=0;refreshNext=0;clearTimeout(refreshTimer);refreshQuiet()}
 });
-
 /* ---------- live box scores (JavaScript only) ---------- */
 var BOX_API=API+"/summary?event=";
 var boxCache={}, boxBusy={}, boxFail={}, boxFinal={}, boxGame={}, boxGState={};
