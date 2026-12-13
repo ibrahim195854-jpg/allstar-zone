@@ -43,7 +43,9 @@ Node 18 or newer (global `fetch`). No npm dependencies.
 - Every displayed time is Cairo time, and games are grouped by Cairo calendar day, not the
   ESPN ET day.
 - The page is complete without JavaScript: scores, box scores, standings, team and player
-  pages are pre-rendered. JavaScript adds live refresh, sheets and filters.
+  pages are pre-rendered. Only the box scores for the Cairo window are embedded; every other
+  finished game opens its box from ESPN on demand in the app, and the no-JavaScript season
+  list links each finished game to ESPN's own game page so no row is a dead end. JavaScript adds live refresh, sheets and filters.
 - The pre-rendered date strip is anchored to the build day, so the saved copy opens on the
   build date until it is rebuilt. Rebuild after midnight Cairo (the 45-minute watcher does this
   at the first check after the day changes) for it to open on the current day.

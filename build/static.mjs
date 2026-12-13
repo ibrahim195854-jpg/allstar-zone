@@ -255,7 +255,9 @@ export function buildStatic(snapshot) {
   function matchCard(g) {
     const inner = cardInner(g), box = boxes[g.id];
     const cls = 'gcard' + (g.state === 'in' ? ' live' : '');
-    if (!box) return `<div class="${cls}"><div class="gsum">${inner}</div></div>`;
+    if (!box) return `<div class="${cls}"><div class="gsum">${inner}</div>` +
+      (g.state === 'post' ? `<div class="gmbox"><a class="bxlink" href="https://www.espn.com/nba/game/_/gameId/${esc(g.id)}" target="_blank" rel="noopener">Box score on ESPN \u203a</a></div>` : '') +
+      '</div>';
     const inline = boxCard(box, true).replace(' id="box-' + esc(box.id) + '"', ' data-box-inline="' + esc(box.id) + '"');
     return `<details class="${cls}"><summary class="gsum">${inner}</summary>` +
       `<div class="gmbox"><a class="gback" href="#todaySec">&#8249; Games</a>${gameHead(g)}${inline}</div></details>`;
@@ -366,10 +368,12 @@ export function buildStatic(snapshot) {
     }
     const aS = g[4] == null ? '-' : g[4], hS = g[5] == null ? '-' : g[5];
     const aWin = +g[4] > +g[5];
+    const espn = `https://www.espn.com/nba/game/_/gameId/${esc(id)}`;
     return `<div class="sg"><span class="sgc">Final</span>${cell(g[2])}` +
       `<span class="sc ${aWin ? 'w' : 'd'}">${esc(aS)}</span>${cell(g[3])}` +
       `<span class="sc ${aWin ? 'd' : 'w'}">${esc(hS)}</span>` +
-      `<div class="sgq">${qText(id)}</div></div>`;
+      `<div class="sgq">${qText(id)}` +
+      `<a class="bx" href="${espn}" target="_blank" rel="noopener">Box score \u203a</a></div></div>`;
   }
 
   let seasonHtml = '';

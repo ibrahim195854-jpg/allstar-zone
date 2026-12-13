@@ -387,6 +387,20 @@ html{scroll-behavior:smooth}
   font-size:11.5px;color:var(--tx3);font-variant-numeric:tabular-nums;margin:1px 0 0}
 .sgq b{color:var(--tx3);font-weight:700}
 .sgq .qlist{display:flex;flex-wrap:wrap;gap:10px}
+/* season row that opens its box score */
+.sgd{border-bottom:1px solid var(--w045)}
+.sgd:last-child{border-bottom:0}
+.sgd>summary{list-style:none}
+.sgd>summary::-webkit-details-marker{display:none}
+.sgd>summary.sg{grid-template-columns:46px 1fr 26px 1fr 26px 14px;border-bottom:0;cursor:pointer}
+.sgd>summary.sg:hover{background:var(--w03)}
+.sgd>summary.sg .sgch{font-size:14px;line-height:1;color:var(--tx3);text-align:center;transition:transform .15s}
+.sgd[open]>summary.sg .sgch{transform:rotate(90deg);color:var(--tx2)}
+.sgd[open]{background:var(--w015)}
+.sgd .gmbox{padding:0 8px 12px}
+@media(min-width:900px){
+  .sgd>summary.sg{grid-template-columns:56px 1fr 30px 1fr 30px 16px;padding:8px 14px;font-size:15px;gap:8px}
+}
 .sgq .bx{color:var(--acc2);font-weight:700;text-decoration:none;margin-left:auto}
 .sgq .bx:hover{text-decoration:underline}
 details.pv{grid-column:1/-1;margin:0}

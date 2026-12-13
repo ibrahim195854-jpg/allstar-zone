@@ -206,6 +206,11 @@ function seasonGames(){
   });
   return SEASON;
 }
+function seasonGameById(id){
+  var gs=seasonGames();
+  for(var i=0;i<gs.length;i++){if(String(gs[i].id)===String(id))return gs[i]}
+  return null;
+}
 function mergeSeason(games){
   if(!SEASON)return;
   var byId={};SEASON.forEach(function(g){byId[g.id]=g});
@@ -240,9 +245,14 @@ function seasonRow(g){
     return '<div class="sg pre">'+chip+teamCell(a)+'<i class="sep">×</i>'+teamCell(h)+"</div>";
   }
   var aS=a.score==null?"-":a.score, hS=h.score==null?"-":h.score;
-  return '<div class="sg"><span class="sgc">'+esc(t("final"))+"</span>"+teamCell(a)+
+  /* a finished game opens its box score in place: pre-rendered when the build
+     shipped one, fetched from ESPN on demand when it did not */
+  return '<details class="sgd" data-sgame="'+esc(g.id)+'"><summary class="sg">'+
+    '<span class="sgc">'+esc(t("final"))+"</span>"+teamCell(a)+
     '<span class="sc '+(a.winner?"w":"d")+'">'+esc(aS)+"</span>"+teamCell(h)+
-    '<span class="sc '+(h.winner?"w":"d")+'">'+esc(hS)+"</span></div>";
+    '<span class="sc '+(h.winner?"w":"d")+'">'+esc(hS)+'</span>'+
+    '<span class="sgch" aria-hidden="true">\u203a</span></summary>'+
+    '<div class="gmbox"><div class="livebox" data-livebox="'+esc(g.id)+'"></div></div></details>';
 }
 function renderSeason(){
   var list=document.getElementById("seasonList"), mbar=document.getElementById("monthBar");
@@ -276,6 +286,11 @@ function renderSeason(){
   });
   flush();
   list.innerHTML=html;
+  /* keep an already-open box score on screen across a re-render */
+  [].forEach.call(list.querySelectorAll("details.sgd[open]"),function(d){
+    var lb=d.querySelector("[data-livebox]"),id=lb?lb.getAttribute("data-livebox"):null;
+    if(id&&boxCache[id])fillBox(id);
+  });
   var on=mbar.querySelector("button.on");
   if(on){
     var t2=on.offsetLeft-(mbar.clientWidth-on.offsetWidth)/2;
@@ -687,11 +702,16 @@ function boxCardHTML(gid,sum,live,withId){
     tsRow(a,"away")+tsRow(h,"home")+"</tbody></table>"+
     '<div class="bsec">Players</div><div class="ptabs">'+ptabHTML(a)+ptabHTML(h)+"</div></article>";
 }
+function espnGameURL(id){return "https://www.espn.com/nba/game/_/gameId/"+encodeURIComponent(String(id))}
 function boxPlaceholderHTML(g,msg){
   var a=g&&g.away?teamName(g.away.abbr):"", h=g&&g.home?teamName(g.home.abbr):"";
+  var gid=g&&g.id?String(g.id):"";
+  /* never a dead end: after a few failed tries, send the reader to ESPN's own game page */
+  var link=(gid&&(boxFail[gid]||0)>2)?'<a class="bxlink" href="'+esc(espnGameURL(gid))+
+    '" target="_blank" rel="noopener">'+esc(t("boxOn"))+" \u203a</a>":"";
   return '<article class="bcard"><div class="bhead"><div class="btm"><span class="bab">'+
     esc(a&&h?a+" vs "+h:a)+'</span></div><div class="bdate">'+esc(g?fmtShortDate(g.date):"")+
-    '</div></div><div class="bsc"><span>'+esc(msg)+"</span></div></article>";
+    '</div></div><div class="bsc"><span>'+esc(msg)+"</span>"+link+"</div></article>";
 }
 function fillBox(gid,msg){
   var nodes=document.querySelectorAll('[data-livebox="'+esc(gid)+'"]'), i;
@@ -860,6 +880,19 @@ function boot(){
     if(boxGame[id]){ensureBoxes([boxGame[id]]);return}
     var cur=state.sbCache[cairoKey(state.date)];
     var g=cur&&cur.games?cur.games.filter(function(x){return String(x.id)===String(id)})[0]:null;
+    if(g)ensureBoxes([g]);
+  },true);
+  /* the season list opens the same box score for any finished game */
+  var sl=document.getElementById("seasonList");
+  if(sl)sl.addEventListener("toggle",function(e){
+    var d=e.target;
+    if(!d||d.tagName!=="DETAILS"||!d.open)return;
+    var lb=d.querySelector("[data-livebox]");
+    if(!lb)return;
+    var id=lb.getAttribute("data-livebox");
+    if(!id)return;
+    if(boxCache[id]){fillBox(id);return}
+    var g=seasonGameById(id);
     if(g)ensureBoxes([g]);
   },true);
   document.getElementById("backdrop").onclick=closeSheet;
