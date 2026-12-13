@@ -104,7 +104,7 @@ var S = {
   loading:"Loading…", noGames:"No games on this day",
   err:"Can't load the data right now", retry:"Try again",
   offline:"Offline. Showing a saved copy from", liveNote:"Live data from ESPN",
-  upd:"Updated", src:"AllStar Zone · Data from ESPN", tzNote:"All times Cairo time",
+  upd:"Updated", src:"AllStar Zone · Data from ESPN", tzNote:"All times {tz}",
   record:"Record", seed:"Conf. seed", streak:"Streak", last10:"Last 10",
   recent:"Recent results", next:"Next game", noRecent:"No results yet",
   vs:"vs", home:"home", away:"away", w:"W", l:"L", gp:"games",
@@ -118,7 +118,9 @@ var S = {
   following:"Following", regularSeason:"Regular season", themeLbl:"Theme", langLbl:"Language", statLbl:"Stats", noUpcomingGame:"No upcoming game",
   follEmpty:"No teams followed yet. Open a team from Standings and tap the star to keep its games here.",
   follNone:"No upcoming games for your teams.",
-  boxOn:"Box score on ESPN"
+  boxOn:"Box score on ESPN",
+  noPlayer:"That player has no page yet", noStats:"No ESPN stat line for this player yet this season.",
+  ageLbl:"Age", rookie:"Rookie", yrs:"yrs"
 };
 
 var DICTS = {
@@ -133,7 +135,7 @@ var DICTS = {
   loading:"Lädt…", noGames:"Keine Spiele an diesem Tag",
   err:"Daten lassen sich gerade nicht laden", retry:"Nochmal versuchen",
   offline:"Offline. Gespeicherte Kopie von", liveNote:"Live-Daten von ESPN",
-  upd:"Aktualisiert", src:"AllStar Zone · Daten von ESPN", tzNote:"Alle Zeiten in Kairoer Zeit",
+  upd:"Aktualisiert", src:"AllStar Zone · Daten von ESPN", tzNote:"Alle Zeiten: {tz}",
   record:"Bilanz", seed:"Setzplatz", streak:"Serie", last10:"Letzte 10",
   recent:"Letzte Ergebnisse", next:"Nächstes Spiel", noRecent:"Noch keine Ergebnisse",
   vs:"gegen", home:"heim", away:"auswärts", w:"S", l:"N", gp:"Spiele",
@@ -147,7 +149,9 @@ var DICTS = {
   following:"Gefolgt", regularSeason:"Reguläre Saison", themeLbl:"Design", langLbl:"Sprache", statLbl:"Statistiken", noUpcomingGame:"Kein kommendes Spiel",
   follEmpty:"Noch keine Teams gefolgt. Öffne ein Team unter Tabellen und tippe auf den Stern, um seine Spiele hier zu behalten.",
   follNone:"Keine kommenden Spiele für deine Teams.",
-  boxOn:"Spielbericht auf ESPN"
+  boxOn:"Spielbericht auf ESPN",
+  noPlayer:"Für diesen Spieler gibt es noch keine Seite", noStats:"Noch keine ESPN-Statistik für diesen Spieler in dieser Saison.",
+  ageLbl:"Alter", rookie:"Rookie", yrs:"Jahre"
  },
  fr: {
   brandSub:"Scores et classements NBA", games:"Matchs", standings:"Classements", teams:"Équipes", players:"Joueurs", noTeams:"Pas encore d'équipes",
@@ -159,7 +163,7 @@ var DICTS = {
   loading:"Chargement…", noGames:"Aucun match ce jour",
   err:"Impossible de charger les données", retry:"Réessayer",
   offline:"Hors ligne. Copie enregistrée du", liveNote:"Données en direct d'ESPN",
-  upd:"Mis à jour", src:"AllStar Zone · Données ESPN", tzNote:"Heures du Caire",
+  upd:"Mis à jour", src:"AllStar Zone · Données ESPN", tzNote:"Heures : {tz}",
   record:"Bilan", seed:"Place", streak:"Série", last10:"10 derniers",
   recent:"Derniers résultats", next:"Prochain match", noRecent:"Pas encore de résultat",
   vs:"contre", home:"domicile", away:"extérieur", w:"V", l:"D", gp:"matchs",
@@ -173,7 +177,9 @@ var DICTS = {
   following:"Suivis", regularSeason:"Saison régulière", themeLbl:"Thème", langLbl:"Langue", statLbl:"Stats", noUpcomingGame:"Aucun match à venir",
   follEmpty:"Aucune équipe suivie. Ouvrez une équipe dans Classements et touchez l'étoile pour garder ses matchs ici.",
   follNone:"Aucun match à venir pour vos équipes.",
-  boxOn:"Feuille de match sur ESPN"
+  boxOn:"Feuille de match sur ESPN",
+  noPlayer:"Ce joueur n'a pas encore de page", noStats:"Pas encore de statistiques ESPN pour ce joueur cette saison.",
+  ageLbl:"Âge", rookie:"Rookie", yrs:"ans"
  }
 };
 var LANG = "en";
@@ -210,26 +216,55 @@ function setTheme(v){
   LANG=lg;document.documentElement.lang=lg;
 })();
 
-var state = {
- view:"games", conf:"east",
- date:startOfDay(new Date()),
- sbCache:{}, etCache:{}, stand:null, mode:"day", month:"", teamCache:{}, team:null, usingSnapshot:false, updatedAt:null
-};
-
-/* ---------- helpers ---------- */
-function startOfDay(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
-var TZ_ET="America/New_York", TZ_LOCAL="Africa/Cairo";
+/* ---------- time zone: the reader's own, wherever the app is opened ---------- */
+var TZ_ET="America/New_York";
+var TZ_LOCAL=(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch(e){return "UTC"}})();
 function dayIn(tz,d){
   var parts=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(d));
   var o={}; parts.forEach(function(x){o[x.type]=x.value});
   return o.year+o.month+o.day;
 }
-function cairoKey(d){return dayIn(TZ_LOCAL,d)}
+/* minutes this zone is ahead of UTC at that instant */
+function zoneOffsetMin(tz,d){
+  var parts=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date(d));
+  var o={}; parts.forEach(function(x){o[x.type]=x.value});
+  var asUTC=Date.UTC(+o.year,(+o.month)-1,+o.day,(+o.hour)%24,+o.minute,+o.second);
+  return Math.round((asUTC-new Date(d).getTime())/60000);
+}
+/* the instant at which the calendar day `key` starts in the reader's zone */
+function keyDate(k){
+  var t=Date.UTC(+k.slice(0,4),(+k.slice(4,6))-1,+k.slice(6,8),0,0,0);
+  var off=zoneOffsetMin(TZ_LOCAL,new Date(t));
+  var r=new Date(t-off*60000), off2=zoneOffsetMin(TZ_LOCAL,r);
+  if(off2!==off)r=new Date(t-off2*60000);
+  return r;
+}
+function shiftKey(k,n){
+  var t=new Date(Date.UTC(+k.slice(0,4),(+k.slice(4,6))-1,+k.slice(6,8)+n,12,0,0));
+  return t.getUTCFullYear()+("0"+(t.getUTCMonth()+1)).slice(-2)+("0"+t.getUTCDate()).slice(-2);
+}
+function startOfDay(d){return keyDate(dayIn(TZ_LOCAL,d))}
+function localKey(d){return dayIn(TZ_LOCAL,d)}
+/* short zone name for the caption, e.g. GMT+2, EST, CET */
+var TZ_LABEL=(function(){try{
+  var p=new Intl.DateTimeFormat("en-US",{timeZone:TZ_LOCAL,timeZoneName:"short"}).formatToParts(new Date());
+  for(var i=0;i<p.length;i++)if(p[i].type==="timeZoneName")return p[i].value;
+}catch(e){}return TZ_LOCAL})();
+
+var state = {
+ view:"games", conf:"east",
+ date:startOfDay(new Date()),
+ sbCache:{}, etCache:{}, stand:null, mode:"day", month:"", teamCache:{}, team:null, player:null, usingSnapshot:false, updatedAt:null
+};
+
+/* ---------- helpers ---------- */
 function etDaysFor(localDay){
   var start=new Date(localDay), end=new Date(start.getTime()+864e5-1000);
   var a=dayIn(TZ_ET,start), b=dayIn(TZ_ET,end);
   return a===b?[a]:[a,b];
 }
+function tzNoteText(){return t("tzNote").replace("{tz}",TZ_LABEL)}
+
 function ymd(d){var m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);return d.getFullYear()+m+day}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function loc(){return LANG==="de"?"de-DE":(LANG==="fr"?"fr-FR":"en-US")}
@@ -241,9 +276,9 @@ var fullNameCache={},shortNameCache={};
 function cairoAnchor(key){
   return new Date(Date.UTC(+key.slice(0,4),(+key.slice(4,6))-1,+key.slice(6,8),10,0,0));
 }
-function fmtDay(d){return fmtDayKey(cairoKey(d))}
+function fmtDay(d){return fmtDayKey(localKey(d))}
 function fmtDayKey(key){
-  return new Intl.DateTimeFormat(loc(),{weekday:"long",day:"numeric",month:"long",timeZone:TZ_LOCAL}).format(cairoAnchor(key));
+  return new Intl.DateTimeFormat(loc(),{weekday:"long",day:"numeric",month:"long",timeZone:TZ_LOCAL}).format(keyDate(key));
 }
 function fmtTime(iso){
   try{return new Intl.DateTimeFormat(loc(),{hour:"numeric",minute:"2-digit",timeZone:TZ_LOCAL}).format(new Date(iso))}
@@ -253,7 +288,7 @@ function fmtShortDate(iso){
   try{return new Intl.DateTimeFormat(loc(),{day:"numeric",month:"short",timeZone:TZ_LOCAL}).format(new Date(iso))}
   catch(e){return ""}
 }
-function isToday(d){return cairoKey(d)===cairoKey(new Date())}
+function isToday(d){return localKey(d)===localKey(new Date())}
 
 /* ---------- network ---------- */
 function getJSON(url,ms){
