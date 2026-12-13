@@ -3,10 +3,10 @@
   <a class="rlogo" href="#todaySec" aria-label="AllStar Zone">AZ</a>
   <a class="rl on" href="#todaySec" data-view="games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 4v16"/></svg>Games</a>
   <a class="rl" href="#standSec" data-view="standings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Standings</a>
-  <a class="rl" href="#statsSec"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg>Stats</a>
+  <a class="rl" href="#statsSec" data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg>Stats</a>
   <a class="rl" href="#teamsSec" data-view="teams"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>Teams</a>
   <span class="rsep"></span>
-  <a class="rl" href="#seasonSec"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Season</a>
+  <a class="rl" href="#seasonSec" data-view="season"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Season</a>
 </nav>
 <header>
   <div class="hbar">
@@ -70,6 +70,12 @@
     <div class="tvgrid" id="teamsGrid"></div>
   </section>
 
+  <section id="viewStats" hidden>
+    <p class="sh2" id="statsTitle"></p>
+    <p class="statsub" id="statsSub"></p>
+    <div class="sgrid" id="statsWrap"></div>
+  </section>
+
   </div>
   <footer>
     <span id="srcNote"></span>
@@ -120,7 +126,9 @@ var S = {
   follNone:"No upcoming games for your teams.",
   boxOn:"Box score on ESPN",
   noPlayer:"That player has no page yet", noStats:"No ESPN stat line for this player yet this season.",
-  ageLbl:"Age", rookie:"Rookie", yrs:"yrs"
+  ageLbl:"Age", rookie:"Rookie", yrs:"yrs",
+  ldPoints:"Points", ldRebounds:"Rebounds", ldAssists:"Assists", ldSteals:"Steals", ldBlocks:"Blocks", ldThrees:"Three-pointers",
+  perGame:"per game", statsNote:"League leaders per game, qualified players only, from ESPN's season leaders.",
 };
 
 var DICTS = {
@@ -151,7 +159,9 @@ var DICTS = {
   follNone:"Keine kommenden Spiele für deine Teams.",
   boxOn:"Spielbericht auf ESPN",
   noPlayer:"Für diesen Spieler gibt es noch keine Seite", noStats:"Noch keine ESPN-Statistik für diesen Spieler in dieser Saison.",
-  ageLbl:"Alter", rookie:"Rookie", yrs:"Jahre"
+  ageLbl:"Alter", rookie:"Rookie", yrs:"Jahre",
+  ldPoints:"Punkte", ldRebounds:"Rebounds", ldAssists:"Assists", ldSteals:"Steals", ldBlocks:"Blocks", ldThrees:"Dreier",
+  perGame:"pro Spiel", statsNote:"Liga-Bestwerte pro Spiel, nur qualifizierte Spieler, aus den ESPN-Saisonbesten.",
  },
  fr: {
   brandSub:"Scores et classements NBA", games:"Matchs", standings:"Classements", teams:"Équipes", players:"Joueurs", noTeams:"Pas encore d'équipes",
@@ -179,7 +189,9 @@ var DICTS = {
   follNone:"Aucun match à venir pour vos équipes.",
   boxOn:"Feuille de match sur ESPN",
   noPlayer:"Ce joueur n'a pas encore de page", noStats:"Pas encore de statistiques ESPN pour ce joueur cette saison.",
-  ageLbl:"Âge", rookie:"Rookie", yrs:"ans"
+  ageLbl:"Âge", rookie:"Rookie", yrs:"ans",
+  ldPoints:"Points", ldRebounds:"Rebonds", ldAssists:"Passes", ldSteals:"Interceptions", ldBlocks:"Contres", ldThrees:"Trois points",
+  perGame:"par match", statsNote:"Meilleures moyennes de la ligue, joueurs qualifiés uniquement, d'après ESPN.",
  }
 };
 var LANG = "en";
@@ -196,7 +208,9 @@ function setLang(v){
     if(typeof state!=="undefined"){
       if(state.view==="standings")renderStandings();
       else if(state.view==="teams")renderTeams();
+      else if(state.view==="stats")renderStats();
       else{renderStrip();renderGames();if(state.mode!=="day")renderSeason();}
+      if(typeof refreshSheetLang==="function")refreshSheetLang();
     }
   }
 }

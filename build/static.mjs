@@ -33,7 +33,10 @@ export function buildStatic(snapshot) {
   const plId = (abbr, nm) => pidx[(abbr || '') + '|' + nm] || null;
   const plk = (abbr, nm) => { const id = plId(abbr, nm); return id ? `<a class="plk" href="#p-${esc(id)}">${esc(nm)}</a>` : esc(nm); };
   const pv = v => (v == null || v === '' ? '\u2013' : Number(v).toFixed(1));
-  const tlk = (ab, inner) => `<a class="tlk" href="#team-${esc(ab)}">${inner}</a>`;
+  const tlk = (ab, inner) => {
+    const id = (meta[ab] || [])[0] || '';
+    return `<a class="tlk" href="#team-${esc(ab)}" data-team="${esc(id)}" data-abbr="${esc(ab)}">${inner}</a>`;
+  };
   const seasonNote = (snapshot.tstats && snapshot.tstats.season) || '2026-27 regular season';
   function plCard(id, p) {
     const has = p.gp != null;

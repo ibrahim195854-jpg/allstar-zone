@@ -16,12 +16,18 @@ function renderChrome(){
   document.getElementById("mUpcoming").textContent=t("modeUpcoming");
   document.getElementById("srcNote").textContent=t("src");
   document.getElementById("tzNote").textContent=tzNoteText();
-  document.getElementById("tabGames").classList.toggle("on",state.view==="games");
+  var gamesView=(state.view==="games"||state.view==="season");
+  document.getElementById("tabGames").classList.toggle("on",gamesView);
   document.getElementById("tabStand").classList.toggle("on",state.view==="standings");
   document.getElementById("tabTeams").classList.toggle("on",state.view==="teams");
-  document.getElementById("viewGames").hidden=state.view!=="games";
+  document.getElementById("viewGames").hidden=!gamesView;
   document.getElementById("viewStand").hidden=state.view!=="standings";
   document.getElementById("viewTeams").hidden=state.view!=="teams";
+  document.getElementById("viewStats").hidden=state.view!=="stats";
+  if(state.view==="stats"){
+    document.getElementById("statsTitle").textContent=t("statLbl");
+    document.getElementById("statsSub").textContent=t("statsNote");
+  }
   ["day","past","upcoming"].forEach(function(m){
     var b=document.getElementById("m"+m.charAt(0).toUpperCase()+m.slice(1));
     if(b)b.classList.toggle("on",state.mode===m);
@@ -84,8 +90,9 @@ function renderFollowing(){
     var e=null;
     if(st)["east","west"].forEach(function(k){(st[k]||[]).forEach(function(x){if(x.abbr===ab&&!e)e=x})});
     if(!e)return "";
-    var t=state.teamCache[String(e.id)]||(SNAPSHOT&&SNAPSHOT.teams&&SNAPSHOT.teams[String(e.id)]);
-    var nx=t&&t.next;
+    /* not `t`: that name is the translation function used below */
+    var tc=state.teamCache[String(e.id)]||(SNAPSHOT&&SNAPSHOT.teams&&SNAPSHOT.teams[String(e.id)]);
+    var nx=tc&&tc.next;
     return '<div class="frow" data-team="'+esc(e.id)+'"><span class="mlogo lgimg tl-'+esc(ab)+'"></span>'+
       '<span class="fname">'+esc(teamName(ab))+'</span><span class="fnext">'+
       (nx?esc(fmtShortDate(nx.date)+" \u00b7 "+fmtTime(nx.date)+" \u00b7 "+t("vs"))+' <span class="tname" data-team="'+esc(nx.them.id)+'" data-abbr="'+esc(nx.them.abbr)+'">'+esc(teamName(nx.them.abbr))+"</span>":t("noUpcomingGame"))+
@@ -308,7 +315,7 @@ function renderStandings(){
     '<span class="num">'+esc(t("hdPct"))+'</span><span class="num">'+esc(t("hdGb"))+"</span></div>";
   rows.forEach(function(e){
     var cls="rw"+(e.seed<=6?" playoff":(e.seed<=10?" playin":""));
-    h+='<div class="'+cls+'" data-team="'+esc(e.id)+'">'+
+    h+='<div class="'+cls+'" data-team="'+esc(e.id)+'" data-abbr="'+esc(e.abbr)+'">'+
       '<span class="n">'+e.seed+"</span>"+
       '<span class="tm">'+logoHTML(e.abbr)+'<span>'+esc(teamName(e.abbr))+"</span></span>"+
       '<span class="num mono">'+esc(e.w)+'</span><span class="num mono">'+esc(e.l)+"</span>"+
@@ -419,8 +426,16 @@ function teamSheetHTML(abbr,id){
   return head+body+"</div>";
 }
 function bindClose(){var c=document.getElementById("closeSheet");if(c)c.onclick=closeSheet}
+/* a sheet that is already open has to follow a language change too */
+function refreshSheetLang(){
+  var sheet=document.getElementById("sheet");
+  if(!sheet||!sheet.classList.contains("on"))return;
+  if(state.player){sheet.innerHTML=playerSheetHTML(state.player);bindClose();return}
+  if(state.team){var f=findTeam(state.team);sheet.innerHTML=teamSheetHTML(f?f.team.abbr:null,state.team);bindClose();bindStar(f?f.team.abbr:null)}
+}
 function bindStar(abbr){
   var b=document.getElementById("starTeam");if(!b)return;
+  if(!abbr){b.disabled=true;return}
   b.onclick=function(){
     var l=followed(),i=l.indexOf(abbr);
     if(i>=0)l.splice(i,1);else l.push(abbr);
@@ -431,6 +446,7 @@ function bindStar(abbr){
 }
 function openTeam(id,abbr){
   if(!id)return;
+  if(!abbr){var f=findTeam(id);abbr=f&&f.team?f.team.abbr:null}
   state.team=id;
   var sheet=document.getElementById("sheet");
   sheet.innerHTML=teamSheetHTML(abbr,id);
@@ -837,7 +853,31 @@ function setView(v){
   state.view=v;renderChrome();
   if(v==="standings")loadStandings();
   else if(v==="teams")renderTeams();
+  else if(v==="stats")renderStats();
+  else if(v==="season"){if(state.mode!=="past")setMode("past")}
   else if(state.mode!=="day")renderSeason();
+}
+/* league leaders per game, from the same ESPN tables the build stores */
+function renderStats(){
+  var el=document.getElementById("statsWrap");if(!el)return;
+  var L=(SNAPSHOT&&SNAPSHOT.leaders)||{}, meta=(SNAPSHOT&&SNAPSHOT.teamMeta)||{};
+  var cats=[["Points","ldPoints"],["Rebounds","ldRebounds"],["Assists","ldAssists"],
+    ["Steals","ldSteals"],["Blocks","ldBlocks"],["Three-pointers","ldThrees"]];
+  var html="";
+  cats.forEach(function(c){
+    var t2=L[c[0]];
+    if(!t2||!t2.rows||!t2.rows.length)return;
+    html+='<section class="ladder"><div class="lh"><h3>'+esc(t(c[1]))+'</h3>'+
+      '<span class="lhs">'+esc(t("perGame"))+'</span></div>'+
+      t2.rows.map(function(p,i){
+        var ab=p.team||"", tid=(meta[ab]||[])[0]||"";
+        return '<div class="lrow"><span class="lrank">'+(i+1)+'</span>'+
+          '<span class="lnm"><b><span class="lgimg tl-'+esc(ab)+' xs"></span>'+plLink(ab,p.name)+'</b>'+
+          '<i>'+(tid?tlink(tid,ab,esc(ab)):esc(ab))+' &#183; '+esc(p.gp)+" "+esc(t("hdGp"))+'</i></span>'+
+          '<span class="lval">'+esc(p.val)+'</span></div>';
+      }).join("")+'</section>';
+  });
+  el.innerHTML=html||'<div class="empty">'+esc(t("loading"))+"</div>";
 }
 function setMode(m){
   state.mode=m;
@@ -898,10 +938,18 @@ function boot(){
   });
   var menu=document.getElementById("menu");
   if(menu)menu.addEventListener("click",function(e){
-    if(e.target.closest("a")){
-      document.documentElement.classList.add("reveal");
-      menu.removeAttribute("open");
-    }
+    var a=e.target.closest?e.target.closest("a"):null;
+    if(!a)return;
+    /* the app has its own view for each entry, so nothing falls through to the
+       English pre-rendered blocks; without JavaScript the anchors still work */
+    e.preventDefault();
+    menu.removeAttribute("open");
+    var h=(a.getAttribute("href")||"").replace("#","");
+    if(h==="todaySec")setView("games");
+    else if(h==="seasonSec")setView("season");
+    else if(h==="statsSec")setView("stats");
+    else if(h==="standSec")setView("standings");
+    else if(h==="teamsSec")setView("teams");
   });
   document.getElementById("confEast").onclick=function(){state.conf="east";renderStandings()};
   document.getElementById("confWest").onclick=function(){state.conf="west";renderStandings()};
@@ -958,7 +1006,7 @@ function boot(){
 }
 try{boot()}catch(e){document.documentElement.className="";if(window.console)console.error(e)}
 try{document.querySelectorAll(".shellrail [data-view]").forEach(function(b){
-  b.addEventListener("click",function(){try{setView(b.getAttribute("data-view"))}catch(e){}});});}catch(e){}
+  b.addEventListener("click",function(e){try{if(e)e.preventDefault();setView(b.getAttribute("data-view"))}catch(x){}});});}catch(e){}
 /* keep the pulse rail visible in the interactive app too: move it under the games list */
 try{
   var _rail=document.querySelector("#todaySec .hubrail"), _gv=document.getElementById("viewGames");

@@ -75,14 +75,20 @@ function boxFrom(sum, id) {
     out.ts[side] = o;
   });
   (bs.players || []).forEach(t => {
-    const side = t.homeAway === 'home' ? 'home' : 'away';
+    /* ESPN's boxscore.players entries carry no homeAway, so the side comes from the
+       team abbreviation; both teams used to fall into "away" and one wiped the other */
+    const ab = (t.team || {}).abbreviation;
+    const side = ab && out.home && ab === out.home.ab ? 'home'
+      : (ab && out.away && ab === out.away.ab ? 'away' : null);
+    if (!side) return;
     const st0 = (t.statistics || [])[0];
     if (!st0) return;
     const names = st0.names || [];
     const rows = [];
     (st0.athletes || []).forEach(a => {
       if (a.didNotPlay || !a.athlete) return;
-      const vals = a.statistics || [];
+      /* the per-player values live in a.stats; a.statistics is empty */
+      const vals = a.stats || [];
       const r = { n: a.athlete.displayName, s: a.starter ? 1 : 0 };
       names.forEach((nm, i) => { const k = PL_MAP[nm]; if (k) r[k] = vals[i]; });
       if (r.min === '0:00' || r.min === '0') return;
