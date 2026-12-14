@@ -3,10 +3,9 @@
 function renderChrome(){
   document.documentElement.lang=LANG;
   document.documentElement.dir="ltr";
-  document.title="AllStar Zone — NBA scores & standings";
+  document.title="AllStar Zone";
   [].forEach.call(document.querySelectorAll("[data-i18n]"),function(e){e.textContent=t(e.getAttribute("data-i18n"))});
   var _pill=document.getElementById("livePill");if(_pill)_pill.title=t("liveTitle");
-  document.getElementById("brandSub").textContent=t("brandSub");
   document.getElementById("tabGames").textContent=t("games");
   document.getElementById("tabStand").textContent=t("standings");
   document.getElementById("tabTeams").textContent=t("teams");
@@ -595,6 +594,13 @@ function dayGames(d){
     all.forEach(function(a){if(a)merged=merged.concat(a)});
     var games=merged.filter(function(g){return localKey(g.date)===key})
       .sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+    /* once a slate is over ESPN's day query has moved on to the next Eastern day, so an
+       empty answer means "nothing new", never "this day had no games" */
+    if(!games.length){
+      var keep=(cached&&cached.games&&cached.games.length)?cached.games:
+        ((SNAPSHOT&&SNAPSHOT.days&&SNAPSHOT.days[key])||[]);
+      if(keep.length)games=keep;
+    }
     state.sbCache[key]={games:games};
     mergeSeason(games);
     return games;
@@ -603,11 +609,14 @@ function dayGames(d){
 function loadScoreboard(force){
   var key=localKey(state.date), cached=state.sbCache[key];
   if(cached&&cached.games&&!force){renderGames();return Promise.resolve(cached)}
+  /* the day stays on screen while a forced reload runs, so a finished slate never blinks
+     into an empty state when the answer holds nothing for this local day */
   if(force){
-    delete state.sbCache[key];
     etDaysFor(state.date).forEach(function(d){delete state.etCache[d]});
+    if(!(cached&&cached.games))state.sbCache[key]=null;
+  }else{
+    state.sbCache[key]=null;
   }
-  state.sbCache[key]=null;
   renderGames();
   return dayGames(state.date).then(function(games){
     state.updatedAt=new Date();
@@ -758,6 +767,11 @@ function refreshQuiet(){
     if(failed&&!merged.length)throw new Error("HTTP live refresh failed");
     var games=merged.filter(function(g){return localKey(g.date)===key})
       .sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+    if(!games.length){
+      var prevDay=state.sbCache[key];
+      if(prevDay&&prevDay.games&&prevDay.games.length)games=prevDay.games;
+      else if(SNAPSHOT&&SNAPSHOT.days&&SNAPSHOT.days[key]&&SNAPSHOT.days[key].length)games=SNAPSHOT.days[key];
+    }
     var openIds=[].map.call(document.querySelectorAll("#gamesList details.gcard[open]"),function(d){
       var lb=d.querySelector("[data-livebox]");return lb?lb.getAttribute("data-livebox"):"";
     }).filter(Boolean);
@@ -998,10 +1012,14 @@ function goHome(ev){
   if(menu)menu.open=false;
   state.view="games";state.mode="day";state.date=new Date();
   renderChrome();
-  loadScoreboard(state.date);
-  if(window.history&&history.replaceState)history.replaceState(null,"","#todaySec");
-  else location.hash="#todaySec";
+  /* no forced refetch: the day is already in hand, and a forced reload can come back
+     empty once the slate rolls over to the next Eastern day */
+  loadScoreboard();
+  if(window.history&&history.replaceState){
+    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  }
   window.scrollTo(0,0);
+  document.documentElement.scrollTop=0;
   return false;
 }
 function setView(v){
