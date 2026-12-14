@@ -635,6 +635,8 @@ function loadStandings(){
 }
 /* ---------- live refresh: scores, the box score inside a game, and the general stats ---------- */
 var refreshTimer=null, REFRESH_MS=30000, SLOW_MS=300000, MAX_BACKOFF_MS=300000;
+/* the moment a game stops being in progress the page corrects itself from the live data */
+var flipState={last:{},extraCycles:0,standFlipAt:0,finalBoxes:{}};
 var refreshBusy=false, refreshFails=0, refreshNext=0, standAt=0;
 /* guards: one cycle at a time, no network while the tab is hidden, and a slower
    cadence whenever ESPN answers badly: 30s, 60, 120, 240, then 300 */
@@ -665,6 +667,7 @@ function maybeAutoRefresh(games){
   var live=liveCount(games)>0, soon=soonTipoff(games);
   var delay=null;
   if(live||soon||boxesPending())delay=backoffMs();
+  else if(flipState.extraCycles>0){flipState.extraCycles--;delay=REFRESH_MS}
   else if(isToday(state.date)&&(games||[]).some(function(g){return g.state!=="post"}))delay=SLOW_MS;
   if(delay===null)return;
   refreshTimer=setTimeout(refreshQuiet,delay);
@@ -676,6 +679,7 @@ function refreshStandings(){
   return getJSON(STAND_API).then(function(j){
     var prev=state.stand;
     state.stand=normStandings(j);indexNames(state.stand);
+    if(SNAPSHOT)SNAPSHOT.standings=state.stand;
     renderStandings();renderFollowing();
     if(prev)refreshOpenSheet();
     return state.stand;
@@ -697,6 +701,37 @@ function refreshTeamSchedule(id){
     state.teamCache[id]=normTeamSchedule(j,id);
     if(state.team===id)refreshOpenSheet();
   }).catch(function(){});
+}
+/* a game that just went final: keep its box, refresh the standings once, and put the
+   live numbers back into the snapshot so everything derived from it follows too */
+function noteFinals(games){
+  var flipped=[];
+  (games||[]).forEach(function(g){
+    if(!g||!g.id)return;
+    if(flipState.last[g.id]==="in"&&g.state==="post")flipped.push(g);
+    flipState.last[g.id]=g.state;
+  });
+  if(!flipped.length)return;
+  var k=localKey(state.date);
+  if(SNAPSHOT&&SNAPSHOT.days&&SNAPSHOT.days[k])SNAPSHOT.days[k]=games;
+  flipped.forEach(function(g){
+    if(flipState.finalBoxes[g.id])return;
+    flipState.finalBoxes[g.id]=1;
+    boxGame[g.id]=g;
+    if(boxBusy[g.id])return;
+    boxBusy[g.id]=1;
+    getJSON(BOX_API+g.id).then(function(sum){
+      boxCache[g.id]=sum;boxFinal[g.id]=1;boxFail[g.id]=0;fillBox(g.id);
+    }).catch(function(){}).then(function(){delete boxBusy[g.id]});
+  });
+  /* one standings call per final, never more than one every 45 seconds */
+  if(Date.now()-flipState.standFlipAt>45000){
+    flipState.standFlipAt=Date.now();
+    standAt=0;
+    refreshStandings();
+  }
+  /* two more cycles, so a final that lands late at ESPN is still picked up */
+  flipState.extraCycles=2;
 }
 function refreshQuiet(){
   clearTimeout(refreshTimer);
@@ -729,6 +764,7 @@ function refreshQuiet(){
     var y=window.scrollY;
     state.sbCache[key]={games:games};
     state.updatedAt=new Date();
+    noteFinals(games);
     mergeSeason(games);
     renderChrome();renderGames();ensureBoxes(games);
     openIds.forEach(function(id){
