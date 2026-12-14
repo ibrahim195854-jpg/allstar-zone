@@ -125,7 +125,9 @@ a{color:inherit}
 header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
   background:rgba(10,13,19,.82);border-bottom:1px solid var(--line)}
 .hbar{max-width:var(--maxw);margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:inherit}
+.logo:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:12px}
+.shellrail .rlogo:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .mark{width:34px;height:34px;flex:none;border-radius:10px;background:#fff;
   display:flex;align-items:center;justify-content:center;overflow:hidden;
   box-shadow:0 0 0 1px var(--w16) inset}

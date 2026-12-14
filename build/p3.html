@@ -986,6 +986,24 @@ function renderTeams(){
   });
   el.innerHTML=html||'<div class="empty">'+esc(t("noTeams"))+"</div>";
 }
+/* the header logo and wordmark: back to the first screen, whatever was open */
+function goHome(ev){
+  if(ev&&ev.preventDefault)ev.preventDefault();
+  var sheet=document.getElementById("sheet");
+  if(sheet&&sheet.classList.contains("on")){
+    sheet.classList.remove("on");
+    document.body.classList.remove("locked");
+  }
+  var menu=document.getElementById("menu");
+  if(menu)menu.open=false;
+  state.view="games";state.mode="day";state.date=new Date();
+  renderChrome();
+  loadScoreboard(state.date);
+  if(window.history&&history.replaceState)history.replaceState(null,"","#todaySec");
+  else location.hash="#todaySec";
+  window.scrollTo(0,0);
+  return false;
+}
 function setView(v){
   state.view=v;renderChrome();
   if(v==="standings"){if(state.stand)renderStandings();else loadStandings()}
@@ -1093,6 +1111,10 @@ function boot(){
     else if(h==="teamsSec")setView("teams");
   });
   document.getElementById("confEast").onclick=function(){state.conf="east";renderStandings()};
+  var homeLink=document.getElementById("homeLink");
+  if(homeLink)homeLink.onclick=goHome;
+  var railLogo=document.querySelector(".shellrail .rlogo");
+  if(railLogo)railLogo.onclick=goHome;
   /* a row in the live list jumps to that game's day and opens its card */
   var ln=document.getElementById("liveNow");
   if(ln)ln.onclick=function(ev){
