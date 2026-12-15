@@ -89,6 +89,9 @@ html[data-theme="light"] .psheet,html[data-theme="light"] .tcard:target{backgrou
 html[data-theme="light"] .pbar,html[data-theme="light"] .tcard:target .tchead{background:rgba(246,247,251,.95)}
 html[data-theme="light"] .shellrail{background:#fff;border-right-color:var(--line)}
 html[data-theme="light"] .shellrail .rl.on{color:#0f172a;background:rgba(15,23,42,.10)}
+html[data-theme="light"] .shellrail .rseg button{background:rgba(15,23,42,.05);border-color:rgba(15,23,42,.12);color:#414b63}
+html[data-theme="light"] .shellrail .rseg button:hover{background:rgba(15,23,42,.09);color:#101828}
+html[data-theme="light"] .shellrail .rseg button.on{background:#2f6df6;border-color:#2f6df6;color:#fff}
 html[data-theme="light"] .sheet{background:var(--card);color:var(--tx)}
 html[data-theme="light"] .stbl tbody tr:nth-child(even) td{background:rgba(15,23,42,.03)}
 html[data-theme="light"] .ptab th.pn,html[data-theme="light"] .ptab td.pn{background:var(--card)}
@@ -877,6 +880,20 @@ html.js #viewGames .hubrail{margin-top:14px}
 .shellrail .rl svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round}
 .shellrail .rsep{width:26px;height:1px;background:var(--line);margin:6px 0}
+/* the rail keeps Season and the two settings the tab row cannot carry: theme and language */
+.shellrail .rset{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:auto;padding:12px 0 4px;width:86px}
+.shellrail .rgrp{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.shellrail .rlbl{font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3);
+  line-height:1;text-align:center;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shellrail .rseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:86px}
+.shellrail .rseg button{height:30px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--w06);
+  color:var(--tx2);font:inherit;font-size:11px;font-weight:800;letter-spacing:.3px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+.shellrail .rseg button:hover{background:var(--w09);color:var(--tx)}
+.shellrail .rseg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.shellrail .rseg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.shellrail .rseg button svg{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
 
 /* ================= hub head ================= */
 .dayview{max-width:none}

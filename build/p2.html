@@ -1,12 +1,25 @@
 <body>
 <nav class="shellrail" aria-label="Sections">
   <a class="rlogo" href="#todaySec" aria-label="AllStar Zone">AZ</a>
-  <a class="rl on" href="#todaySec" data-view="games"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 4v16"/></svg><span data-i18n="games">Games</span></a>
-  <a class="rl" href="#standSec" data-view="standings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="standings">Standings</span></a>
-  <a class="rl" href="#statsSec" data-view="stats"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg><span data-i18n="statLbl">Stats</span></a>
-  <a class="rl" href="#teamsSec" data-view="teams"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg><span data-i18n="teams">Teams</span></a>
-  <span class="rsep"></span>
   <a class="rl" href="#seasonSec" data-view="season"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg><span data-i18n="season">Season</span></a>
+  <div class="rset">
+    <div class="rgrp">
+      <span class="rlbl" data-i18n="themeLbl">Theme</span>
+      <div class="rseg">
+        <button type="button" data-theme-set="dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24"><path d="M21 12.9A8.6 8.6 0 1 1 11.1 3a6.7 6.7 0 0 0 9.9 9.9z"/></svg></button>
+        <button type="button" data-theme-set="light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg></button>
+      </div>
+    </div>
+    <div class="rgrp">
+      <span class="rlbl" data-i18n="langLbl">Language</span>
+      <div class="rseg">
+        <button type="button" data-lang-set="en">EN</button>
+        <button type="button" data-lang-set="de">DE</button>
+        <button type="button" data-lang-set="fr">FR</button>
+        <button type="button" data-lang-set="es">ES</button>
+      </div>
+    </div>
+  </div>
 </nav>
 <header>
   <div class="hbar">

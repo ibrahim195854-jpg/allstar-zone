@@ -24,6 +24,9 @@ function renderChrome(){
   document.getElementById("tabStand").classList.toggle("on",state.view==="standings");
   document.getElementById("tabStats").classList.toggle("on",state.view==="stats");
   document.getElementById("tabTeams").classList.toggle("on",state.view==="teams");
+  /* the rail now holds only Season, so its highlight follows that view */
+  [].forEach.call(document.querySelectorAll(".shellrail .rl[data-view]"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-view")===state.view);});
   document.getElementById("viewGames").hidden=!gamesView;
   document.getElementById("viewStand").hidden=state.view!=="standings";
   document.getElementById("viewTeams").hidden=state.view!=="teams";
