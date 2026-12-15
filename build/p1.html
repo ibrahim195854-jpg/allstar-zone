@@ -292,6 +292,15 @@ html[data-theme="light"] .shead{background:linear-gradient(180deg,#ffffff,#f3f5f
 .vhead{font-size:15px;font-weight:800;letter-spacing:.2px;color:var(--tx);margin:2px 0 10px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* name links in the stats ladders get a 44px hit area from a pseudo element, so no row moves */
+#viewStats .lrow a,#viewStats .plk,#viewStats .tlk{position:relative;display:inline-block}
+#viewStats .lrow a:after,#viewStats .plk:after,#viewStats .tlk:after{content:"";position:absolute;
+  inset-inline:-6px;top:50%;height:44px;transform:translateY(-50%)}
+/* below 1024 the standings card scrolls sideways instead of cutting the streak off */
+@media(max-width:1023px){
+  #standTbl{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  #standTbl .hd,#standTbl .rw{min-width:max-content}
+}
 /* above 1024 the standings stop stretching: the seven columns keep their space */
 @media(min-width:1024px){
   #viewStand{max-width:760px;margin-inline:auto}
@@ -538,6 +547,16 @@ details.pv[open] summary:before{content:"\25be"}
 .mpanel{position:absolute;inset-inline-end:0;top:46px;min-width:190px;background:var(--gradA);
   border:1px solid var(--line2);border-radius:14px;padding:6px;z-index:60;
   box-shadow:0 22px 50px rgba(0,0,0,.55);display:grid;gap:2px}
+.msearch{padding:2px 2px 8px;margin-bottom:6px;border-bottom:1px solid var(--w06)}
+.msearch input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--tx);font-size:14px;font-family:inherit}
+.qres{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:232px;overflow-y:auto}
+.qhit{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:start;
+  background:none;border:0;color:var(--tx);padding:8px 10px;border-radius:8px;cursor:pointer;font-family:inherit}
+.qhit:hover{background:var(--w06)}
+.qn{font-size:14px;font-weight:600}
+.qs{font-size:11.5px;color:var(--tx3);font-weight:600}
+.qnone{font-size:13px;color:var(--tx3);padding:6px 10px}
 .mpanel a{display:block;padding:10px 12px;border-radius:9px;text-decoration:none;font-size:15px;
   font-weight:600;color:var(--tx2)}
 .mpanel a:hover{background:var(--w06);color:var(--tx)}

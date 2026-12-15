@@ -93,6 +93,7 @@ function renderStrip(){
 }
 function renderFollowing(){
   var lb=document.getElementById("follLabel");if(lb)lb.textContent=t("following");
+  var qq=document.getElementById("q");if(qq){qq.placeholder=t("searchPh");qq.setAttribute("aria-label",t("searchPh"))}
   var el=document.getElementById("follBody");if(!el)return;
   var list=followed(),st=state.stand;
   var wrap=document.getElementById("follWrap"),hint=document.getElementById("follHint");
@@ -517,8 +518,10 @@ function openTeam(id,abbr){
   state.team=id;
   var sheet=document.getElementById("sheet");
   sheet.innerHTML=teamSheetHTML(abbr,id);
+  sheetReturn=document.activeElement;
   sheet.classList.add("on");document.getElementById("backdrop").classList.add("on");
   bindClose();bindStar(abbr);
+  setTimeout(function(){var f=sheet.querySelector("button,a[href]");if(f)f.focus()},30);
   if(state.teamCache[id])return;
   getJSON(API+"/teams/"+id+"/schedule",20000).then(function(j){
     state.teamCache[id]=normTeamSchedule(j,id);
@@ -565,10 +568,49 @@ function openPlayer(id){
   state.player=String(id);
   var sheet=document.getElementById("sheet");
   sheet.innerHTML=playerSheetHTML(id);
+  sheetReturn=document.activeElement;
   sheet.classList.add("on");document.getElementById("backdrop").classList.add("on");
   bindClose();
+  setTimeout(function(){var f=sheet.querySelector("button,a[href]");if(f)f.focus()},30);
+}
+/* one search for both widths: it lives in the menu panel, so the header never grows */
+function runSearch(){
+  var box=document.getElementById("qres"); if(!box)return;
+  var q=String((document.getElementById("q")||{}).value||"").trim().toLowerCase();
+  if(q.length<2){box.innerHTML="";return}
+  var res=[],seen={};
+  var st=state.stand||(SNAPSHOT&&SNAPSHOT.standings)||{};
+  ["east","west"].forEach(function(k){(st[k]||[]).forEach(function(e){
+    if(!e||!e.abbr||seen[e.abbr])return;seen[e.abbr]=1;
+    var nm=((e.name||"")+" "+(e.short||"")+" "+e.abbr).toLowerCase();
+    if(nm.indexOf(q)>=0)res.push({kind:"team",id:e.id,abbr:e.abbr,label:e.name||e.abbr,sub:e.abbr});
+  })});
+  var P=(SNAPSHOT&&SNAPSHOT.players)||{};
+  Object.keys(P).forEach(function(id){
+    var pl=P[id]; if(!pl||!pl.n)return;
+    if(pl.n.toLowerCase().indexOf(q)>=0)res.push({kind:"player",id:id,label:pl.n,sub:(pl.t||"")+(pl.p?" \u00b7 "+pl.p:"")});
+  });
+  res=res.slice(0,8);
+  box.innerHTML=res.length?res.map(function(r){
+    return '<button class="qhit" data-kind="'+r.kind+'" data-id="'+esc(r.id)+'" data-abbr="'+esc(r.abbr||"")+'">'+
+      '<span class="qn">'+esc(r.label)+'</span><span class="qs">'+esc(r.sub)+'</span></button>';
+  }).join(""):'<div class="qnone">'+esc(t("qNone"))+"</div>";
+}
+var sheetReturn=null;
+function trapSheet(e){
+  var sheet=document.getElementById("sheet");
+  if(!sheet||!sheet.classList.contains("on"))return;
+  if(e.key==="Escape"||e.key==="Esc"){e.preventDefault();closeSheet();return}
+  if(e.key!=="Tab")return;
+  var f=sheet.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])');
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
 function closeSheet(){
+  if(sheetReturn&&sheetReturn.focus){try{sheetReturn.focus()}catch(e){}}
+  sheetReturn=null;
   state.team=null;state.player=null;
   document.getElementById("sheet").classList.remove("on");
   document.getElementById("backdrop").classList.remove("on");
@@ -911,7 +953,7 @@ function boxPlaceholderHTML(g,msg){
   var a=g&&g.away?teamName(g.away.abbr):"", h=g&&g.home?teamName(g.home.abbr):"";
   var gid=g&&g.id?String(g.id):"";
   /* never a dead end: after a few failed tries, send the reader to ESPN's own game page */
-  var link=(gid&&(boxFail[gid]||0)>2)?'<a class="bxlink" href="'+esc(espnGameURL(gid))+
+  var link=(gid&&(boxFail[gid]||0)>0)?'<a class="bxlink" href="'+esc(espnGameURL(gid))+
     '" target="_blank" rel="noopener">'+esc(t("boxOn"))+" \u2197</a>":"";
   return '<article class="bcard"><div class="bhead"><div class="btm"><span class="bab">'+
     esc(a&&h?a+" vs "+h:a)+'</span></div><div class="bdate">'+esc(g?fmtShortDate(g.date):"")+
@@ -973,7 +1015,7 @@ function ensureBoxes(games){
       fillBox(gid);
     }).catch(function(){
       boxFail[gid]=(boxFail[gid]||0)+1;
-      fillBox(gid,boxFail[gid]>3?tl("bUnavail"):tl("bLoading"));
+      fillBox(gid,tl("bUnavail"));
     }).then(function(){delete boxBusy[gid]});
   });
 }
@@ -1129,6 +1171,22 @@ function boot(){
     else if(h==="teamsSec")setView("teams");
   });
   document.getElementById("confEast").onclick=function(){state.conf="east";renderStandings()};
+  document.addEventListener("keydown",trapSheet);
+  var q=document.getElementById("q");
+  if(q){
+    q.addEventListener("input",runSearch);
+    q.placeholder=t("searchPh");
+    q.setAttribute("aria-label",t("searchPh"));
+  }
+  var qres=document.getElementById("qres");
+  if(qres)qres.addEventListener("click",function(ev){
+    var b=ev.target;
+    while(b&&b!==qres&&String(b.className||"").indexOf("qhit")<0)b=b.parentElement;
+    if(!b||b===qres)return;
+    var menu=document.getElementById("menu");if(menu)menu.open=false;
+    if(b.getAttribute("data-kind")==="player")openPlayer(b.getAttribute("data-id"));
+    else openTeam(b.getAttribute("data-id"),b.getAttribute("data-abbr"));
+  });
   var homeLink=document.getElementById("homeLink");
   if(homeLink)homeLink.onclick=goHome;
   var railLogo=document.querySelector(".shellrail .rlogo");
