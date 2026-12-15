@@ -29,12 +29,13 @@
   </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
   <div id="staticDoc"><!--__STATIC__--></div>
   <div id="app">
   <div id="notice"></div>
 
-  <section id="viewGames">
+  <section id="viewGames" aria-labelledby="hGames">
+    <h2 class="sr-only" id="hGames" data-i18n="games"></h2>
     <div class="modebar" id="modeBar">
       <button data-mode="day" class="on" id="mDay"></button>
       <button data-mode="past" id="mPast"></button>
@@ -61,13 +62,15 @@
       <div id="gamesList"></div>
     </div>
     </div>
-    <div id="seasonWrap" hidden>
+    <div id="seasonWrap" hidden role="region" aria-labelledby="hSeason">
+      <h2 class="vhead" id="hSeason" data-i18n="season"></h2>
       <div class="mbar" id="monthBar"></div>
       <div id="seasonList" class="seasonwrap"></div>
     </div>
   </section>
 
-  <section id="viewStand" hidden>
+  <section id="viewStand" hidden aria-labelledby="hStand">
+    <h2 class="vhead" id="hStand" data-i18n="standings"></h2>
     <div class="conf">
       <button class="on" data-conf="east" id="confEast"></button>
       <button data-conf="west" id="confWest"></button>
@@ -76,17 +79,18 @@
     <div class="legend" id="legend"></div>
   </section>
 
-  <section id="viewTeams" hidden>
+  <section id="viewTeams" hidden aria-labelledby="hTeams">
+    <h2 class="vhead" id="hTeams" data-i18n="teams"></h2>
     <div class="tvgrid" id="teamsGrid"></div>
   </section>
 
-  <section id="viewStats" hidden>
-    <p class="sh2" id="statsTitle"></p>
+  <section id="viewStats" hidden aria-labelledby="statsTitle">
+    <h2 class="sh2" id="statsTitle"></h2>
     <p class="statsub" id="statsSub"></p>
     <div class="sgrid" id="statsWrap"></div>
   </section>
 
-  </div>
+  </main>
   <footer>
     <span id="srcNote"></span>
     <span id="tzNote"></span>

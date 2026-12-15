@@ -578,7 +578,7 @@ function closeSheet(){
 function showOffline(){
   var when=fmtDay(new Date(SNAPSHOT.generatedAt))+" "+fmtTime(SNAPSHOT.generatedAt);
   notice('<div class="note off" role="alert"><b>'+esc(t("offTitle"))+'</b><span>'+
-    esc(t("offBody"))+' <b style="color:#ff8e76;font-weight:700">'+esc(when)+"</b></span></div>");
+    esc(t("offBody"))+' <b class="when">'+esc(when)+"</b></span></div>");
 }
 function dayGames(d){
   var key=localKey(d), cached=state.sbCache[key];

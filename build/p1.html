@@ -15,6 +15,8 @@
   --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
   --tx:#f2f5ff; --tx2:#aeb8d4; --tx3:#8b95b3;
   --acc:#6ea8fe; --acc2:#8fc0ff;
+  --warnBg:rgba(232,69,44,.14); --warnLine:rgba(232,69,44,.62); --warnTx:#ff8e76; --warnTx2:#e8b3a7;
+  --noteBg:rgba(232,166,44,.09); --noteLine:rgba(232,166,44,.32); --noteTx:#f0c274;
   --win:#4ade80; --loss:#fb7185; --live:#4ade80;
   --r:20px; --maxw:1120px;
   --field:#070911; --panel:rgba(20,25,40,.62); --panelSolid:#151a28; --glassLine:rgba(255,255,255,.12);
@@ -49,6 +51,8 @@ html[data-theme="light"]{
   --line:rgba(15,23,42,.09); --line2:rgba(15,23,42,.18);
   --tx:#101828; --tx2:#414b63; --tx3:#5d6880;
   --acc:#2f6df6; --acc2:#2f6df6;
+  --warnBg:rgba(198,40,22,.07); --warnLine:rgba(198,40,22,.38); --warnTx:#9f1f10; --warnTx2:#7b2a1d;
+  --noteBg:rgba(160,105,0,.09); --noteLine:rgba(160,105,0,.35); --noteTx:#7a5200;
   --win:#0f8a4c; --loss:#c23b32; --live:#0f9d58;
   --field:#eef1fa; --panel:rgba(255,255,255,.72); --panelSolid:#ffffff; --glassLine:rgba(15,23,42,.10);
   --bloom1:rgba(120,160,255,.30); --bloom2:rgba(168,140,255,.22); --bloom3:rgba(110,220,200,.18);
@@ -269,19 +273,31 @@ html[data-theme="light"] .shead{background:linear-gradient(180deg,#ffffff,#f3f5f
 .tname:hover{text-decoration:underline}
 
 /* ---------- states ---------- */
-.note{display:flex;align-items:center;gap:9px;background:rgba(232,166,44,.09);
-  border:1px solid rgba(232,166,44,.32);color:#f0c274;border-radius:11px;padding:10px 13px;
+.note{display:flex;align-items:center;gap:9px;background:var(--noteBg);
+  border:1px solid var(--noteLine);color:var(--noteTx);border-radius:11px;padding:10px 13px;
   font-size:13.5px;margin:14px 0}
-.note.off{display:block;background:rgba(232,69,44,.14);border:1px solid rgba(232,69,44,.62);
-  border-radius:12px;padding:11px 13px;margin:14px 0;color:#f0b9ac}
-.note.off b{display:flex;align-items:center;gap:7px;font-size:15px;color:#ff8e76;
+.note.off{display:block;background:var(--warnBg);border:1px solid var(--warnLine);
+  border-radius:12px;padding:11px 13px;margin:14px 0;color:var(--warnTx2)}
+.note.off b{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--warnTx);
   font-weight:800;margin-bottom:3px;letter-spacing:.2px}
-.note.off b:before{content:"!";display:inline-grid;place-items:center;width:17px;height:17px;
+.note.off b:before{content:"!";display:inline-grid;place-items:center;width:17px;height:17px;background:var(--warnLine);
   border-radius:50%;background:#ff6a4d;color:#1a0b07;font-size:12px;font-weight:900;flex:none}
-.note.off span{font-size:13.5px;line-height:1.5;color:#e8b3a7}
+.note.off span{font-size:13.5px;line-height:1.5;color:var(--warnTx2)}
+.note.off .when{color:var(--warnTx);font-weight:700}
+.note.off .when:before{content:none;display:none}
 .empty{text-align:center;color:var(--tx3);padding:52px 16px;font-size:15.5px}
 .emptyline{text-align:center;color:var(--tx2);font-size:15px;padding:16px;
   border:1px dashed var(--line2);border-radius:12px;background:var(--w015)}
+/* visible section headings and a screen-reader heading for the games view */
+.vhead{font-size:15px;font-weight:800;letter-spacing:.2px;color:var(--tx);margin:2px 0 10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* above 1024 the standings stop stretching: the seven columns keep their space */
+@media(min-width:1024px){
+  #viewStand{max-width:760px;margin-inline:auto}
+  #viewStand .tbl .hd,#viewStand .tbl .rw{grid-template-columns:34px 220px 56px 56px 72px 56px 56px;gap:12px}
+  #viewStats{max-width:900px;margin-inline:auto}
+}
 /* next up strip */
 .sect{font-size:12.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;
   letter-spacing:.5px;margin:22px 0 9px}
@@ -808,7 +824,6 @@ html.js #viewGames .hubrail{margin-top:14px}
   #viewGames .modebar.mbi button{flex:0 0 auto;padding:0;border:0;border-radius:0;background:none;
     box-shadow:none;font-size:11.5px;font-weight:700;color:var(--tx3)}
   #viewGames .modebar.mbi button.on{background:none;color:var(--acc);box-shadow:none}
-  #viewGames .modebar.mbi #mDay2{display:none}
   .caprow .dcap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .caprow .cap-tz{display:none}
 }
@@ -879,7 +894,7 @@ html.js #viewGames .hubrail{margin-top:14px}
 .gmeta{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
 .gtime{font-size:16.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gtime i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--tx3);margin-left:2px}
-.gscore{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gscore{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
 .gscore em{font-style:normal;color:var(--tx3);margin:0 2px;font-weight:600}
 .gtv{font-size:10.5px;font-weight:800;color:var(--tx3);letter-spacing:.5px;text-transform:uppercase}
 .gtv.live{color:var(--acc2)}
