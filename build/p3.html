@@ -690,12 +690,12 @@ function loadStandings(){
   });
 }
 /* ---------- live refresh: scores, the box score inside a game, and the general stats ---------- */
-var refreshTimer=null, REFRESH_MS=30000, SLOW_MS=300000, MAX_BACKOFF_MS=300000;
+var refreshTimer=null, REFRESH_MS=20000, MAX_BACKOFF_MS=300000;
 /* the moment a game stops being in progress the page corrects itself from the live data */
 var flipState={last:{},extraCycles:0,standFlipAt:0,finalBoxes:{}};
 var refreshBusy=false, refreshFails=0, refreshNext=0, standAt=0;
 /* guards: one cycle at a time, no network while the tab is hidden, and a slower
-   cadence whenever ESPN answers badly: 30s, 60, 120, 240, then 300 */
+   cadence whenever ESPN answers badly: 20s, 40, 80, 160, then 300 */
 function backoffMs(){
   if(!refreshFails)return REFRESH_MS;
   return Math.min(MAX_BACKOFF_MS,REFRESH_MS*Math.pow(2,refreshFails));
@@ -720,13 +720,11 @@ function soonTipoff(games){
 function isToday(d){return localKey(d)===localKey(new Date())}
 function maybeAutoRefresh(games){
   clearTimeout(refreshTimer);
-  var live=liveCount(games)>0, soon=soonTipoff(games);
-  var delay=null;
-  if(live||soon||boxesPending())delay=backoffMs();
-  else if(flipState.extraCycles>0){flipState.extraCycles--;delay=REFRESH_MS}
-  else if(isToday(state.date)&&(games||[]).some(function(g){return g.state!=="post"}))delay=SLOW_MS;
-  if(delay===null)return;
-  refreshTimer=setTimeout(refreshQuiet,delay);
+  /* the loop never parks now: a game can flip to live or to final at any moment, so the
+     page keeps reading the scoreboard and re-renders whatever changed, without a reload.
+     the guards still set the cadence: one cycle at a time, no network while the tab is
+     hidden, and a slower cadence whenever ESPN answers badly */
+  refreshTimer=setTimeout(refreshQuiet,backoffMs());
 }
 function refreshStandings(){
   /* the games cycle and the standings tab share one response for 10s */
