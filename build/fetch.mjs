@@ -156,6 +156,34 @@ if (Object.keys(rostersBio).length < 30 || rosterAge > 12 * 3600 * 1000) {
 }
 console.log('rosters', Object.keys(rostersBio).length, 'players', Object.values(rostersBio).reduce((n, x) => n + (x.players || []).length, 0));
 
+/* 2b. injury status for every player, from the roster endpoint of the same site API this
+   build already reads. Kept for 30 minutes; a player is only marked when ESPN states a
+   status, and an entry with no status is dropped rather than guessed. */
+const injFile = T + 'injuries.json';
+let injuries = rd(injFile, {});
+const injAge = Date.now() - (fs.existsSync(injFile) ? fs.statSync(injFile).mtimeMs : 0);
+if (!injuries.gen || injAge > 30 * 60 * 1000) {
+  const INJ_CODE = { 'Out': 'out', 'Day-To-Day': 'dtd', 'Doubtful': 'doubtful', 'Questionable': 'questionable', 'Probable': 'probable' };
+  const byId = {}, byName = {};
+  for (const t of teamList) {
+    const j = await get(`${BASE}/teams/${t.id}/roster`);
+    ((j && j.athletes) || []).forEach(a => {
+      const first = (a.injuries || [])[0];
+      const code = first ? INJ_CODE[first.status] : null;
+      if (!code || !a.id) return;
+      byId[String(a.id)] = code;
+      byName[(t.abbreviation + '|' + (a.fullName || a.displayName || '')).toLowerCase()] = code;
+    });
+    await sleep(120);
+  }
+  if (Object.keys(byId).length) {
+    injuries = { gen: new Date().toISOString(), s: byId, n: byName };
+    wr(injFile, injuries);
+  }
+}
+console.log('injuries', Object.keys(injuries.s || {}).length, 'statuses', JSON.stringify(
+  Object.values(injuries.s || {}).reduce((o, v) => (o[v] = (o[v] || 0) + 1, o), {})));
+
 /* 3. scoreboards */
 const boards = {};
 for (const d of etDays) {

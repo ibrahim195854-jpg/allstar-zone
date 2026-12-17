@@ -143,6 +143,7 @@ const snapshot = {
   lines,
   boxes: boxesWindow,
   leaders: rd(T + 'leaders.json'),
+  injuries: rd(T + 'injuries.json', {}),
   days,
   season,
   teamMeta,

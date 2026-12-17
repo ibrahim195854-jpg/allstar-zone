@@ -837,6 +837,10 @@ html.js #viewGames .hubrail{margin-top:14px}
 .shellrail a.rlogo{width:44px;height:44px}
 .modebar button{min-height:44px}
 .conf button{min-height:44px}
+/* injury marker: a quiet dot after the name, never taller than the line it sits in */
+.inj{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--warnTx);
+  margin-inline-start:4px;vertical-align:1px;flex:none}
+.inj-dtd,.inj-doubtful,.inj-questionable,.inj-probable{background:var(--noteTx)}
 /* ================= the three fixes ================= */
 /* on phones the mode switch sits on the date caption line, so the strip keeps its width */
 .caprow{display:flex;align-items:center;gap:8px}
@@ -1170,7 +1174,7 @@ html[data-theme="light"] .acct.on .aav{background:linear-gradient(180deg,#4f86f7
 @media(max-width:430px){.livepill [data-i18n="live"]{display:none}}
 @media(max-width:380px){.livepill .lp-dot{display:none}}
 
-.asheet{width:100%}
+.asheet{width:100%;box-sizing:border-box}
 @media(min-width:760px){.asheet{width:430px}}
 .abody{padding:16px}
 .asub{margin:0 0 14px;color:var(--tx2);font-size:14.5px;line-height:1.5}

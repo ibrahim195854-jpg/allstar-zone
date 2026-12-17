@@ -32,6 +32,15 @@ export function buildStatic(snapshot) {
   Object.keys(players).forEach(id => { const p = players[id]; pidx[p.t + '|' + p.n] = id; });
   const plId = (abbr, nm) => pidx[(abbr || '') + '|' + nm] || null;
   const plk = (abbr, nm) => { const id = plId(abbr, nm); return id ? `<a class="plk" href="#p-${esc(id)}">${esc(nm)}</a>` : esc(nm); };
+  /* injury marker: the title is filled in by the page once it knows the language */
+  const INJ = (snapshot.injuries && snapshot.injuries.s) || {};
+  const INJN = (snapshot.injuries && snapshot.injuries.n) || {};
+  const injMark = (abbr, nm) => {
+    const id = plId(abbr, nm);
+    let code = id ? INJ[id] : null;
+    if (!code) code = INJN[((abbr || '') + '|' + nm).toLowerCase()];
+    return code ? `<span class="inj inj-${code}" data-inj="${code}" role="img"></span>` : '';
+  };
   const pv = v => (v == null || v === '' ? '\u2013' : Number(v).toFixed(1));
   const tlk = (ab, inner) => {
     const id = (meta[ab] || [])[0] || '';
@@ -115,7 +124,7 @@ export function buildStatic(snapshot) {
       const t = v == null || v === '' ? '-' : String(v);
       return `<td${t === '0' ? ' class="z"' : ''}>${esc(t)}</td>`;
     };
-    const line = r => `<tr><td class="pn"><span class="lgimg tl-${esc(team.ab)} xs"></span>${plk(team.ab, r.n)}</td>` + PCOLS.map(c => cell(r[c[1]])).join('') + '</tr>';
+    const line = r => `<tr><td class="pn"><span class="lgimg tl-${esc(team.ab)} xs"></span>${plk(team.ab, r.n)}${injMark(team.ab, r.n)}</td>` + PCOLS.map(c => cell(r[c[1]])).join('') + '</tr>';
     const st = rows.filter(r => r.s), bn = rows.filter(r => !r.s);
     return `<section class="pteam"><div class="pth"><span class="lgimg tl-${esc(team.ab)}"></span>` +
       `<span class="ptn">${tlk(team.ab, esc(full(team.ab)))}</span><span class="pts">${esc(team.score)}</span></div>` +
@@ -172,7 +181,7 @@ export function buildStatic(snapshot) {
     const rows = (leaders[label] && leaders[label].rows) || [];
     if (!rows.length) return '';
     const body = rows.map((r, i) => `<div class="rw"><span class="n">${i + 1}</span>` +
-      `<span class="pl">${plk(r.team, r.name)}</span><span class="tm">` +
+      `<span class="pl">${plk(r.team, r.name)}${injMark(r.team, r.name)}</span><span class="tm">` +
       (r.team ? `<span class="lgimg tl-${esc(r.team)} xs"></span>` : '') + `${r.team ? tlk(r.team, esc(r.team)) : ''}</span>` +
       `<span class="num mono">${esc(r.gp == null ? '–' : r.gp)}</span>` +
       `<span class="avg mono">${esc(r.val == null ? '–' : r.val)}</span></div>`).join('');
