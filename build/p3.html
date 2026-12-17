@@ -48,6 +48,7 @@ function renderChrome(){
   renderFollowing();
   var u=state.updatedAt?t("upd")+" "+fmtTime(state.updatedAt.toISOString()):"";
   document.getElementById("updNote").textContent=u;
+  try{acctRender()}catch(e){}
 }
 var CHEV='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 var BELL='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 14 18 8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>';
@@ -1258,6 +1259,591 @@ function boot(){
     }
   });
 }
+/* ---------- accounts: email + password, a display name, the teams you follow ----------
+   The only two values that identify the backend. The publishable key is public by design
+   and is exactly what every browser client ships; the secret key must never appear in this
+   file, in the repo, or in the built page. Every request below carries the publishable key
+   and, when signed in, the reader's own access token, so row level security decides what
+   comes back. Nothing here is loaded before the page renders: scores, standings and every
+   other view work without it. */
+var ACCT_URL="https://ozdyfervqvlrqciigdnt.supabase.co";
+var ACCT_KEY="sb_publishable_eNoe5kJ45i6B7Bc9B0Q9ew_BrTIefxB";
+var ACCT_STORE="az-account";
+var ACCT_ICON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.5"/><path d="M4.9 20c1.3-3.5 3.9-5.3 7.1-5.3s5.8 1.8 7.1 5.3"/></svg>';
+var acct={session:null,profile:null,mode:"in",busy:false,msg:"",msgKind:"err",syncTimer:null,returnTo:null};
+
+function acctStoreRead(){
+  try{
+    var v=JSON.parse(localStorage.getItem(ACCT_STORE)||"null");
+    if(v&&v.access_token&&v.user&&v.user.id)return v;
+  }catch(e){}
+  return null;
+}
+function acctStoreWrite(s){try{localStorage.setItem(ACCT_STORE,JSON.stringify(s))}catch(e){}}
+function acctStoreWipe(){try{localStorage.removeItem(ACCT_STORE)}catch(e){}}
+function acctEmail(){return (acct.session&&acct.session.user&&acct.session.user.email)||""}
+function acctSignedIn(){return !!(acct.session&&acct.session.access_token)}
+function acctDisplayName(){
+  var n=(acct.profile&&acct.profile.display_name)||"";
+  if(n)return n;
+  var m=acct.session&&acct.session.user&&acct.session.user.user_metadata;
+  return (m&&m.display_name)||"";
+}
+function acctInitial(){
+  var n=acctDisplayName()||acctEmail()||"?";
+  n=String(n).trim();
+  return (n.charAt(0)||"?").toUpperCase();
+}
+
+/* one request helper: a hard 9 second ceiling, and a network failure comes back as data
+   instead of an exception, so a blocked or offline request can never hang a spinner */
+function acctReq(path,o){
+  o=o||{};
+  var h={"apikey":ACCT_KEY,"Accept":"application/json"};
+  if(o.token)h["Authorization"]="Bearer "+o.token;
+  if(o.body!=null)h["Content-Type"]="application/json";
+  if(o.headers)for(var k in o.headers)h[k]=o.headers[k];
+  var ctl=null,timer=null;
+  try{ctl=new AbortController();timer=setTimeout(function(){try{ctl.abort()}catch(e){}},9000)}catch(e){}
+  return fetch(ACCT_URL+path,{method:o.method||"GET",headers:h,
+      body:o.body==null?undefined:JSON.stringify(o.body),signal:ctl?ctl.signal:undefined})
+    .then(function(r){
+      if(timer)clearTimeout(timer);
+      return r.text().then(function(txt){
+        var j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+        return {ok:r.ok,status:r.status,data:j};
+      },function(){return {ok:r.ok,status:r.status,data:null}});
+    })
+    .catch(function(){if(timer)clearTimeout(timer);return {net:true,status:0,data:null}});
+}
+function acctMsgFor(r){
+  if(!r)return t("acctErrGen");
+  if(r.net)return t("acctErrNet");
+  var d=r.data||{};
+  var code=String(d.error_code||d.code||"");
+  var raw=String(d.msg||d.message||d.error_description||d.error||"");
+  var all=(code+" "+raw).toLowerCase();
+  if(code==="42P01"||/relation .*profiles.* does not exist|schema cache/.test(all))return t("acctErrSetup");
+  if(/user_already_exists|already registered|already exists/.test(all))return t("acctErrExists");
+  if(/invalid_grant|invalid login|invalid credentials|invalid password|wrong password/.test(all))return t("acctErrCred");
+  if(/email not confirmed|not confirmed/.test(all))return t("acctErrConfirm");
+  if(/rate limit|too many|over_email_send_rate/.test(all))return t("acctErrRate");
+  if(/password/.test(all)&&/least|short|weak|character/.test(all))return t("acctErrPass");
+  if(/email/.test(all)&&/invalid|valid|format/.test(all))return t("acctErrEmail");
+  if(/row-level security|permission denied|jwt expired|invalid jwt|pgrst301/.test(all))return t("acctErrAuth");
+  if(r.status===0)return t("acctErrNet");
+  return t("acctErrGen");
+}
+
+/* ---------- session ---------- */
+function acctAdopt(d){
+  d=d||{};
+  if(!d.access_token)return;
+  acct.session={access_token:d.access_token,refresh_token:d.refresh_token||(acct.session&&acct.session.refresh_token),
+    expires_at:Date.now()+((d.expires_in||3600)*1000),
+    user:d.user||(acct.session&&acct.session.user)||{}};
+  acctStoreWrite(acct.session);
+}
+function acctToken(){
+  var s=acct.session;
+  if(!s||!s.access_token)return Promise.reject({msg:t("acctErrCred")});
+  if(!s.expires_at||Date.now()<s.expires_at-30000)return Promise.resolve(s.access_token);
+  if(!s.refresh_token)return Promise.reject({msg:t("acctErrAuth")});
+  return acctReq("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:s.refresh_token}})
+    .then(function(r){
+      if(r.ok){acctAdopt(r.data);return acct.session.access_token}
+      if(!r.net&&(r.status===400||r.status===401)){
+        acct.session=null;acct.profile=null;acctStoreWipe();acctRender();
+        throw {msg:t("acctErrAuth"),out:true};
+      }
+      throw {msg:acctMsgFor(r),out:false};
+    });
+}
+
+/* ---------- profile row ---------- */
+function acctLoadProfile(){
+  return acctToken().then(function(tok){
+    return acctReq("/rest/v1/profiles?select=id,display_name,followed_teams&id=eq."+
+      encodeURIComponent(acct.session.user.id),{token:tok});
+  }).then(function(r){
+    if(!r.ok)throw {msg:acctMsgFor(r)};
+    var row=(r.data&&r.data[0])||null;
+    acct.profile=row||{id:acct.session.user.id,display_name:acctDisplayName(),followed_teams:[]};
+    return acct.profile;
+  });
+}
+function acctSaveProfile(patch){
+  return acctToken().then(function(tok){
+    var p=acct.profile||{};
+    var row={
+      id:acct.session.user.id,
+      display_name:(patch&&patch.display_name!=null)?patch.display_name:(p.display_name||""),
+      followed_teams:(patch&&patch.followed_teams)?patch.followed_teams.slice():(p.followed_teams||[]).slice()
+    };
+    /* one upsert covers both the trigger-created row and a later save */
+    return acctReq("/rest/v1/profiles?on_conflict=id",{method:"POST",token:tok,
+      headers:{"Prefer":"resolution=merge-duplicates,return=representation"},body:[row]})
+      .then(function(r){
+        if(!r.ok)throw {msg:acctMsgFor(r)};
+        var saved=(r.data&&r.data[0])||row;
+        acct.profile={id:saved.id||row.id,display_name:saved.display_name||"",
+          followed_teams:saved.followed_teams||[]};
+        return acct.profile;
+      });
+  });
+}
+
+/* ---------- header ---------- */
+function acctRender(){
+  var b=document.getElementById("acctBtn");if(!b)return;
+  var av=document.getElementById("acctAv"),tx=document.getElementById("acctTx");
+  var on=acctSignedIn();
+  b.classList.toggle("on",on);
+  var name=on?acctDisplayName():"";
+  var label=on?(name||(acctEmail().split("@")[0])||t("acctProfile")):t("acctIn");
+  if(av)av.innerHTML=on?esc(acctInitial()):ACCT_ICON;
+  if(tx)tx.textContent=label;
+  b.setAttribute("aria-label",on?t("acctProfile")+": "+label:t("acctIn"));
+  b.title=b.getAttribute("aria-label");
+  var dot=document.getElementById("acctDot");
+  if(dot)dot.hidden=!(on&&acctUnread()>0);
+}
+
+/* ---------- the sheet ---------- */
+function acctMsgHTML(){
+  if(!acct.msg)return "";
+  return '<div class="amsg '+(acct.msgKind==="ok"?"ok":"err")+' on" role="'+
+    (acct.msgKind==="ok"?"status":"alert")+'">'+esc(acct.msg)+'</div>';
+}
+function acctSheetHTML(){
+  var up=(acct.mode==="up");
+  var h='<div class="shead"><div class="sn" id="asTitle">'+esc(up?t("acctUp"):t("acctIn"))+'</div>'+
+    '<button class="xbtn" id="acctClose" type="button" aria-label="'+esc(t("acctClose"))+'">&#10005;</button></div>';
+  h+='<div class="abody">';
+  h+='<p class="asub">'+esc(up?t("acctSubUp"):t("acctSubIn"))+'</p>';
+  h+=acctMsgHTML();
+  h+='<form id="acctForm" novalidate autocomplete="on">';
+  if(up)h+='<label class="afld"><span>'+esc(t("acctName"))+'</span>'+
+    '<input id="acctNameF" name="display_name" type="text" maxlength="40" autocomplete="nickname" required></label>';
+  h+='<label class="afld"><span>'+esc(t("acctEmail"))+'</span>'+
+    '<input id="acctEmailF" name="email" type="email" inputmode="email" autocomplete="email" '+
+    'autocapitalize="none" spellcheck="false" required></label>';
+  h+='<label class="afld"><span>'+esc(t("acctPass"))+'</span>'+
+    '<input id="acctPassF" name="password" type="password" autocomplete="'+(up?"new-password":"current-password")+'" required></label>';
+  if(up)h+='<p class="ahint">'+esc(t("acctPassHint"))+'</p>';
+  h+='<div style="height:14px"></div>';
+  h+='<button class="abtn" id="acctGo" type="submit" data-lbl="'+esc(up?t("acctUp"):t("acctIn"))+'"'+
+    (acct.busy?" disabled":"")+'>'+esc(acct.busy?t("acctWorking"):(up?t("acctUp"):t("acctIn")))+'</button>';
+  h+='</form>';
+  h+='<p class="aswitch">'+(up?esc(t("acctHave"))+" ":"")+
+    '<button type="button" class="alinkbtn" data-acct="'+(up?"in":"up")+'">'+
+    esc(up?t("acctIn"):t("acctUpLink"))+'</button></p>';
+  h+='</div>';
+  return h;
+}
+function acctProfileHTML(){
+  var p=acct.profile||{display_name:acctDisplayName(),followed_teams:[]};
+  var name=p.display_name||"";
+  var teams=(p.followed_teams||[]);
+  var h='<div class="shead"><div class="sn" id="asTitle">'+esc(t("acctProfile"))+'</div>'+
+    '<button class="xbtn" id="acctClose" type="button" aria-label="'+esc(t("acctClose"))+'">&#10005;</button></div>';
+  h+='<div class="abody">';
+  h+='<div class="aprof"><span class="big">'+esc(acctInitial())+'</span><div class="who">'+
+    '<div class="nm">'+esc(name||t("acctNoName"))+'</div>'+
+    '<div class="em">'+esc(acctEmail())+'</div></div></div>';
+  h+=acctMsgHTML();
+  h+='<form id="acctForm" novalidate><label class="afld"><span>'+esc(t("acctName"))+'</span>'+
+    '<input id="acctNameF" name="display_name" type="text" maxlength="40" autocomplete="nickname" '+
+    'value="'+esc(name)+'" required></label>'+
+    '<button class="abtn" id="acctGo" type="submit" data-lbl="'+esc(t("acctSave"))+'"'+
+    (acct.busy?" disabled":"")+'>'+esc(acct.busy?t("acctWorking"):t("acctSave"))+'</button></form>';
+  h+='<div class="atsec">'+esc(t("acctTeams"))+'</div>';
+  if(teams.length){
+    h+='<div class="atlist">'+teams.map(function(ab){
+      return '<span class="atchip"><img src="'+esc(logoURL(ab))+'" alt="" width="20" height="20">'+
+        esc(teamName(ab))+'<button type="button" data-unfollow="'+esc(ab)+'" aria-label="'+
+        esc(t("acctUnfollow")+" "+teamName(ab))+'">&#10005;</button></span>';
+    }).join("")+'</div>';
+  }else{
+    h+='<p class="aempty">'+esc(t("acctNoTeams"))+'</p>';
+  }
+  h+='<p class="aswitch"><button type="button" class="alinkbtn" data-acct="pick">'+esc(t("acctPick"))+'</button></p>';
+  h+=acctNotifHTML()+acctHistoryHTML();
+  h+='<div style="height:18px"></div>';
+  h+='<button class="abtn ghost" type="button" data-acct="out">'+esc(t("acctOut"))+'</button>';
+  h+='</div>';
+  return h;
+}
+function acctPaint(){
+  var sheet=document.getElementById("authSheet");if(!sheet)return;
+  sheet.innerHTML=(acctSignedIn()&&acct.mode==="profile")?acctProfileHTML():acctSheetHTML();
+  acctBind();
+}
+function acctBind(){
+  var sheet=document.getElementById("authSheet");if(!sheet)return;
+  var x=document.getElementById("acctClose");if(x)x.onclick=acctClose;
+  var f=document.getElementById("acctForm");
+  if(f)f.onsubmit=function(e){if(e&&e.preventDefault)e.preventDefault();acctSubmit();return false};
+  [].forEach.call(sheet.querySelectorAll("[data-acct]"),function(b){
+    b.onclick=function(){
+      var w=b.getAttribute("data-acct");
+      if(w==="in"||w==="up"){acct.mode=w;acct.msg="";acctPaint()}
+      else if(w==="out")acctSignOut();
+      else if(w==="pick"){acctClose();try{setView("standings")}catch(e){}}
+      else if(w==="read")acctMarkRead();
+      else if(w==="alerts")acctAskAlerts();
+    };
+  });
+  [].forEach.call(sheet.querySelectorAll("[data-unfollow]"),function(b){
+    b.onclick=function(){
+      var ab=b.getAttribute("data-unfollow");
+      if(acct.profile)acct.profile.followed_teams=(acct.profile.followed_teams||[]).filter(function(x){return x!==ab});
+      setFollowed(followed().filter(function(x){return x!==ab}));
+      try{renderFollowing()}catch(e){}
+      acct.msg="";acctPaint();
+    };
+  });
+}
+function acctOpen(mode){
+  acct.returnTo=document.activeElement;
+  acct.mode=acctSignedIn()?"profile":(mode==="up"?"up":"in");
+  acct.msg="";acct.msgKind="err";acct.busy=false;
+  acctPaint();
+  var sheet=document.getElementById("authSheet"),back=document.getElementById("authBack"),btn=document.getElementById("acctBtn");
+  if(sheet)sheet.classList.add("on");
+  if(back)back.classList.add("on");
+  if(btn)btn.setAttribute("aria-expanded","true");
+  var f=document.getElementById("acctEmailF")||document.getElementById("acctNameF");
+  if(f)setTimeout(function(){try{f.focus()}catch(e){}},90);
+}
+function acctClose(){
+  var sheet=document.getElementById("authSheet"),back=document.getElementById("authBack"),btn=document.getElementById("acctBtn");
+  if(sheet)sheet.classList.remove("on");
+  if(back)back.classList.remove("on");
+  if(btn){btn.setAttribute("aria-expanded","false");try{btn.focus()}catch(e){}}
+  acct.returnTo=null;
+}
+
+/* messages that must not rebuild the form (typing has to survive a validation error) */
+function acctSay(txt,kind){
+  acct.msg=txt||"";acct.msgKind=kind||"err";
+  var sheet=document.getElementById("authSheet");if(!sheet)return;
+  var el=sheet.querySelector(".amsg");
+  if(!acct.msg){if(el&&el.parentNode)el.parentNode.removeChild(el);return}
+  if(!el){
+    el=document.createElement("div");
+    var sub=sheet.querySelector(".asub"),form=sheet.querySelector("#acctForm");
+    if(sub&&sub.parentNode)sub.parentNode.insertBefore(el,sub.nextSibling);
+    else if(form&&form.parentNode)form.parentNode.insertBefore(el,form);
+  }
+  el.className="amsg "+(acct.msgKind==="ok"?"ok":"err")+" on";
+  el.setAttribute("role",acct.msgKind==="ok"?"status":"alert");
+  el.textContent=acct.msg;
+}
+function acctBusy(on){
+  acct.busy=!!on;
+  var b=document.getElementById("acctGo");if(!b)return;
+  b.disabled=!!on;
+  b.textContent=on?t("acctWorking"):(b.getAttribute("data-lbl")||"");
+}
+
+/* ---------- follows stay the same list the star already writes ---------- */
+function acctSyncFollows(list){
+  if(!acctSignedIn())return;
+  if(acct.syncTimer)clearTimeout(acct.syncTimer);
+  acct.syncTimer=setTimeout(function(){
+    if(!acctSignedIn())return;
+    if(acct.profile)acct.profile.followed_teams=list.slice();
+    acctSaveProfile({followed_teams:list}).catch(function(){
+      var sheet=document.getElementById("authSheet");
+      if(sheet&&sheet.classList.contains("on")){acctSay(t("acctLocalOnly"),"err")}
+    });
+  },700);
+}
+var acctSetFollowedRaw=setFollowed;
+setFollowed=function(a){acctSetFollowedRaw(a);acctSyncFollows(a);try{acctNotifyCheck()}catch(e){}};
+
+function acctMergeFollows(){
+  var local=followed(),srv=(acct.profile&&acct.profile.followed_teams)||[],out=srv.slice();
+  local.forEach(function(a){if(a&&out.indexOf(a)<0)out.push(a)});
+  return out;
+}
+
+/* ---------- sign in / up / save ---------- */
+function acctEmailOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||"").trim())}
+function acctField(id){var el=document.getElementById(id);return el?String(el.value||""):""}
+function acctAfterAuth(){
+  return acctLoadProfile().then(function(){
+    var merged=acctMergeFollows(),srv=(acct.profile.followed_teams||[]);
+    var changed=merged.length!==srv.length||merged.some(function(a){return srv.indexOf(a)<0});
+    acct.profile.followed_teams=merged;
+    acctSetFollowedRaw(merged);
+    try{renderFollowing()}catch(e){}
+    try{acctNotifyCheck()}catch(e){}
+    acct.busy=false;acct.mode="profile";acct.msg="";acct.msgKind="err";acctRender();
+    if(changed)return acctSaveProfile({followed_teams:merged}).then(acctPaint,acctPaint);
+    acctPaint();
+  }).catch(function(e){
+    acct.busy=false;
+    /* the session is good but the row or the table is not reachable yet: still show the profile
+       with what this browser already knows, and say what failed */
+    if(!acct.profile)acct.profile={id:acct.session.user.id,display_name:acctDisplayName(),
+      followed_teams:followed().slice()};
+    acct.mode="profile";
+    acct.msg=(e&&e.msg)||t("acctErrGen");acct.msgKind="err";
+    acctRender();acctPaint();
+  });
+}
+function acctSubmit(){
+  if(acct.busy)return;
+  if(acct.mode==="profile"){
+    var name=acctField("acctNameF").trim().slice(0,40);
+    if(!name){acctSay(t("acctErrName"),"err");return}
+    acctSay("","");acctBusy(true);
+    acctSaveProfile({display_name:name}).then(function(){
+      acctBusy(false);acctRender();acctPaint();acctSay(t("acctSaved"),"ok");
+    }).catch(function(e){
+      acctBusy(false);acctSay((e&&e.msg)||t("acctErrGen"),"err");
+    });
+    return;
+  }
+  var up=(acct.mode==="up");
+  var email=acctField("acctEmailF").trim();
+  var pass=acctField("acctPassF");
+  var nm=up?acctField("acctNameF").trim().slice(0,40):"";
+  if(!acctEmailOk(email)){acctSay(t("acctErrEmail"),"err");return}
+  if(!pass||pass.length<6){acctSay(t("acctErrPass"),"err");return}
+  if(up&&!nm){acctSay(t("acctErrName"),"err");return}
+  acctSay("","");acctBusy(true);
+  var req=up
+    ? acctReq("/auth/v1/signup",{method:"POST",body:{email:email,password:pass,data:{display_name:nm}}})
+    : acctReq("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:pass}});
+  req.then(function(r){
+    if(!r.ok){
+      acctBusy(false);
+      acctSay(acctMsgFor(r),"err");
+      return;
+    }
+    var d=r.data||{};
+    if(d.access_token){acctAdopt(d);acctAfterAuth();return}
+    /* confirmation mail switched on: no session yet */
+    acctBusy(false);
+    acct.mode="in";
+    acctPaint();
+    acctSay(t("acctConfirm"),"ok");
+  });
+}
+function acctSignOut(){
+  var s=acct.session;
+  acct.session=null;acct.profile=null;acctStoreWipe();
+  acct.msg="";acct.mode="in";acctRender();acctClose();
+  if(s&&s.access_token)acctReq("/auth/v1/logout",{method:"POST",token:s.access_token});
+}
+
+/* ---------- wiring ---------- */
+function acctInit(){
+  acct.session=acctStoreRead();
+  acctNotifLoad();
+  try{acctNotifyTick()}catch(e){}
+  acctRender();
+  var b=document.getElementById("acctBtn");
+  if(b)b.onclick=function(){acctOpen()};
+  var back=document.getElementById("authBack");
+  if(back)back.onclick=acctClose;
+  document.addEventListener("keydown",function(e){
+    var sheet=document.getElementById("authSheet");
+    if(e.key==="Escape"&&sheet&&sheet.classList.contains("on"))acctClose();
+  });
+  /* a language change has to reach the header label and an open sheet */
+  document.addEventListener("click",function(e){
+    var b2=e.target&&e.target.closest?e.target.closest("[data-lang-set]"):null;
+    if(!b2)return;
+    setTimeout(function(){
+      acctRender();
+      var sheet=document.getElementById("authSheet");
+      if(sheet&&sheet.classList.contains("on"))acctPaint();
+    },0);
+  },true);
+  if(!acct.session)return;
+  /* resume quietly: a blocked or offline request keeps the stored session and never signs out */
+  acctLoadProfile().then(function(){
+    acctRender();
+    var sheet=document.getElementById("authSheet");
+    if(sheet&&sheet.classList.contains("on")&&acct.mode==="profile")acctPaint();
+  }).catch(function(e){
+    if(e&&e.out)acctRender();
+  });
+}
+
+
+/* ---------- notifications: a short unread list, plus a browser alert while a page is open ----------
+   No push service, no backend, no service worker: every item is derived from the scores the
+   page already holds, and the list lives on this device. */
+var ACCT_NOTIF_STORE="az-notify";
+var acctNotif={log:[],perm:(typeof Notification!=="undefined"?(Notification.permission||"default"):"unsupported")};
+
+function acctNotifLoad(){
+  try{
+    var v=JSON.parse(localStorage.getItem(ACCT_NOTIF_STORE)||"null");
+    if(v&&Array.isArray(v.log))acctNotif.log=v.log.slice(0,25);
+  }catch(e){}
+}
+function acctNotifSave(){
+  try{localStorage.setItem(ACCT_NOTIF_STORE,JSON.stringify({log:acctNotif.log.slice(0,25)}))}catch(e){}
+}
+function acctUnread(){
+  var n=0;
+  for(var i=0;i<acctNotif.log.length;i++)if(!acctNotif.log[i].read)n++;
+  return n;
+}
+function acctNotifHas(id){
+  for(var i=0;i<acctNotif.log.length;i++)if(acctNotif.log[i].id===id)return true;
+  return false;
+}
+
+/* every game the page holds that involves a followed team, once each */
+function acctGamesFor(){
+  var teams=followed(),out=[],seen={};
+  if(!teams.length)return out;
+  var take=function(g){
+    if(!g||!g.away||!g.home)return;
+    var a=g.away.abbr,h=g.home.abbr;
+    if(!a||!h)return;
+    if(teams.indexOf(a)<0&&teams.indexOf(h)<0)return;
+    if(seen[g.id])return;
+    seen[g.id]=1;out.push(g);
+  };
+  var days=(typeof SNAPSHOT!=="undefined"&&SNAPSHOT.days)||{};
+  Object.keys(days).forEach(function(k){(days[k]||[]).forEach(take)});
+  var cache=(typeof state!=="undefined"&&state.sbCache)||{};
+  Object.keys(cache).forEach(function(k){var c=cache[k];if(c&&c.games)c.games.forEach(take)});
+  return out;
+}
+
+function acctNotifyLabel(n){
+  if(n.kind==="final")return t("acctFinal")+" · "+n.a+" "+n.as+" \u2013 "+n.hs+" "+n.h;
+  return t("acctSoon")+" · "+n.a+" v "+n.h;
+}
+function acctNotifyFire(items){
+  if(acctNotif.perm!=="granted"||typeof Notification==="undefined")return;
+  items.slice(0,2).forEach(function(n){
+    try{
+      new Notification(acctNotifyLabel(n),{body:acctNotifyWhen(n),tag:n.id,icon:logoURL(n.a)});
+    }catch(e){}
+  });
+}
+function acctNotifyWhen(n){
+  try{return fmtShortDate(n.date)+" "+fmtTime(n.date)}catch(e){return ""}
+}
+
+function acctNotifyCheck(){
+  if(!followed().length)return;
+  var now=Date.now(),games=acctGamesFor(),added=[];
+  games.forEach(function(g){
+    var a=g.away.abbr,h=g.home.abbr;
+    if(g.state==="post"){
+      /* only results from the last day count as news */
+      var done=0;try{done=new Date(g.date).getTime()}catch(e){}
+      if(done&&done<now-24*3600000)return;
+      var id="fin-"+g.id;
+      if(!acctNotifHas(id))added.push({id:id,kind:"final",a:a,h:h,
+        as:String(g.away.score==null?"":g.away.score),hs:String(g.home.score==null?"":g.home.score),
+        date:g.date,read:false});
+    }else if(g.state==="pre"){
+      var tip=0;try{tip=new Date(g.date).getTime()}catch(e){}
+      if(tip>now&&tip-now<=45*60000){
+        var id2="soon-"+g.id;
+        if(!acctNotifHas(id2))added.push({id:id2,kind:"soon",a:a,h:h,date:g.date,read:false});
+      }
+    }
+  });
+  if(!added.length)return;
+  acctNotif.log=added.concat(acctNotif.log).slice(0,25);
+  acctNotifSave();
+  acctRender();
+  acctNotifyFire(added);
+  /* never repaint over a field the reader is typing in */
+  var sheet=document.getElementById("authSheet");
+  var ae=document.activeElement;
+  if(sheet&&sheet.classList.contains("on")&&acct.mode==="profile"&&
+     !(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA")))acctPaint();
+}
+function acctNotifyTick(){
+  acctNotifyCheck();
+  setInterval(acctNotifyCheck,60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)acctNotifyCheck()});
+}
+
+/* ---------- history: the followed teams' finished games, from the season the page already has ---------- */
+function acctHistoryRows(){
+  var teams=followed(),rows=[];
+  if(!teams.length)return rows;
+  var season=(typeof SNAPSHOT!=="undefined"&&SNAPSHOT.season)||[];
+  for(var i=0;i<season.length;i++){
+    var g=season[i];
+    if(!g||g[1]!==2)continue;
+    if(teams.indexOf(g[2])<0&&teams.indexOf(g[3])<0)continue;
+    rows.push({ts:g[0],a:g[2],h:g[3],as:g[4],hs:g[5]});
+  }
+  rows.sort(function(x,y){return y.ts-x.ts});
+  return rows.slice(0,12);
+}
+
+function acctNotifHTML(){
+  var un=acctUnread(),h="";
+  h+='<div class="atsec">'+esc(t("acctNotif"))+(un?'<span class="anbadge">'+un+'</span>':'')+'</div>';
+  var list=acctNotif.log.filter(function(n){return !n.read}).slice(0,6);
+  if(list.length){
+    h+='<div class="anlist">'+list.map(function(n){
+      return '<div class="anrow"><span class="anico"><img src="'+esc(logoURL(n.a))+'" alt="" width="18" height="18">'+
+        '<img src="'+esc(logoURL(n.h))+'" alt="" width="18" height="18"></span>'+
+        '<span class="antx">'+esc(acctNotifyLabel(n))+'<span class="ants">'+esc(acctNotifyWhen(n))+'</span></span></div>';
+    }).join("")+'</div>';
+    h+='<p class="aswitch"><button type="button" class="alinkbtn" data-acct="read">'+esc(t("acctNotifMark"))+'</button></p>';
+  }else{
+    h+='<p class="aempty">'+esc(t("acctNotifNone"))+'</p>';
+  }
+  if(acctNotif.perm==="granted"){
+    h+='<p class="aswitch">'+esc(t("acctNotifOn2"))+'</p>';
+  }else if(acctNotif.perm==="denied"||acctNotif.perm==="unsupported"){
+    h+='<p class="aswitch">'+esc(t("acctNotifBlocked"))+'</p>';
+  }else{
+    h+='<p class="aswitch"><button type="button" class="alinkbtn" data-acct="alerts">'+esc(t("acctNotifOn"))+'</button></p>';
+    h+='<p class="ahint">'+esc(t("acctNotifHint"))+'</p>';
+  }
+  return h;
+}
+function acctHistoryHTML(){
+  var rows=acctHistoryRows(),h="";
+  h+='<div class="atsec">'+esc(t("acctHist"))+'</div>';
+  if(!rows.length){return h+'<p class="aempty">'+esc(t("acctHistNone"))+'</p>'}
+  h+='<div class="ahlist">'+rows.map(function(r){
+    var iso="";
+    try{iso=new Date(r.ts*1000).toISOString()}catch(e){}
+    var when="";
+    try{when=fmtShortDate(iso)}catch(e){}
+    return '<div class="ahrow"><span class="ahsc" dir="ltr">'+
+      '<img src="'+esc(logoURL(r.a))+'" alt="" width="18" height="18">'+esc(r.a)+
+      ' <b>'+esc(r.as==null?"\u2013":r.as)+'</b> \u2013 <b>'+esc(r.hs==null?"\u2013":r.hs)+'</b> '+esc(r.h)+
+      '<img src="'+esc(logoURL(r.h))+'" alt="" width="18" height="18"></span>'+
+      '<span class="ahdate">'+esc(when)+'</span></div>';
+  }).join("")+'</div>';
+  return h;
+}
+function acctMarkRead(){
+  acctNotif.log=acctNotif.log.map(function(n){n.read=true;return n});
+  acctNotifSave();acctRender();acctPaint();
+}
+function acctAskAlerts(){
+  if(typeof Notification==="undefined"){acctNotif.perm="unsupported";acctPaint();return}
+  try{
+    var r=Notification.requestPermission();
+    if(r&&r.then)r.then(function(p){acctNotif.perm=p;acctRender();acctPaint()},function(){acctPaint()});
+    else{acctNotif.perm=Notification.permission;acctRender();acctPaint()}
+  }catch(e){acctPaint()}
+}
+
+try{acctInit()}catch(e){if(window.console)console.error(e)}
 try{boot()}catch(e){document.documentElement.className="";if(window.console)console.error(e)}
 try{document.querySelectorAll(".shellrail [data-view]").forEach(function(b){
   b.addEventListener("click",function(e){try{if(e)e.preventDefault();setView(b.getAttribute("data-view"))}catch(x){}});});}catch(e){}

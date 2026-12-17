@@ -58,3 +58,31 @@ Node 18 or newer (global `fetch`). No npm dependencies.
   when a cycle succeeds or the tab comes back into view.
 - Deploy is a contents API write of the produced file to `index.html` on `main`; the token is
   the vault item "GitHub token (allstar-zone)".
+
+## Accounts
+
+The page carries a small accounts layer: email and password sign up and sign in, a display
+name, and the teams a reader follows. A logged-out visitor keeps every view; accounts only add
+the personal layer on top.
+
+- Backend: Supabase. The project URL and the publishable key sit in one place, the
+  `ACCT_URL` / `ACCT_KEY` pair near the top of the accounts block in `p3.html`. The
+  publishable key is public by design and is what every browser client ships; a secret key
+  (`service_role` / `sb_secret_...`) must never be added to the templates or the built page.
+- Schema: `supabase/profiles.sql` at the repo root, run once in the Supabase SQL editor. It
+  creates `public.profiles`, row level security for the owner's own row, and the trigger that
+  creates a profile on sign up.
+- Requests go straight to the Supabase REST endpoints with `fetch`; there is no SDK and no
+  npm dependency. Every request has a 9 second ceiling, and a blocked or offline request
+  reports itself in the sheet instead of hanging.
+- The follow list is still `localStorage` (`az-follow`), so the star, the Following panel and
+  the team sheet behave exactly as before. When a reader is signed in, the list is merged with
+  the profile on sign in and pushed back on every change.
+- Notifications and history are part of the same profile screen, not new pages. Both are
+  derived from the scores the page already holds: a "final" item for a followed team's game
+  that finished in the last 24 hours, and a "starts soon" item within 45 minutes of tipoff,
+  deduplicated by game id and capped at 25 in `localStorage` (`az-notify`). History is the
+  followed teams' last twelve finished games from the season table already in the snapshot.
+  Nothing is stored on the server for either, so the schema does not change.
+- Browser alerts are opt-in: the profile asks for the notification permission, and an alert
+  fires from the open page or a background tab. No push service, no service worker, no backend.
