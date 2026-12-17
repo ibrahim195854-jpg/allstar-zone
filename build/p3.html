@@ -319,7 +319,11 @@ function seasonRow(g){
   if(!done){
     var chip=g.state==="in"?'<span class="sgc live">'+esc(t("live"))+"</span>"
       :'<span class="sgc mono">'+esc(fmtTime(g.date))+"</span>";
-    return '<div class="sg pre">'+chip+teamCell(a)+'<i class="sep">×</i>'+teamCell(h)+"</div>";
+    /* a game that has not started opens the same panel a today card opens: the dashes
+       view. the row itself is unchanged, and a team name still opens its team page */
+    return '<details class="sgd" data-sgame="'+esc(g.id)+'"><summary class="sg pre">'+chip+teamCell(a)+
+      '<i class="sep">×</i>'+teamCell(h)+'</summary>'+
+      '<div class="gmbox"><div class="livebox" data-livebox="'+esc(g.id)+'"></div></div></details>';
   }
   var aS=a.score==null?"-":a.score, hS=h.score==null?"-":h.score;
   /* a finished game opens its box score in place: pre-rendered when the build

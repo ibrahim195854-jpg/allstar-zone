@@ -449,12 +449,16 @@ html{scroll-behavior:smooth}
 .sgd>summary::-webkit-details-marker{display:none}
 .sgd>summary.sg{grid-template-columns:46px 1fr 26px 1fr 26px 14px;border-bottom:0;cursor:pointer}
 .sgd>summary.sg:hover{background:var(--w03)}
+/* a not-started row keeps its own four-column shape inside the summary, so the row is
+   pixel-identical to the plain row it replaced */
+.sgd>summary.sg.pre{grid-template-columns:46px 1fr 16px 1fr}
 .sgd>summary.sg .sgch{font-size:14px;line-height:1;color:var(--tx3);text-align:center;transition:transform .15s}
 .sgd[open]>summary.sg .sgch{transform:rotate(90deg);color:var(--tx2)}
 .sgd[open]{background:var(--w015)}
 .sgd .gmbox{padding:0 8px 12px}
 @media(min-width:900px){
   .sgd>summary.sg{grid-template-columns:56px 1fr 30px 1fr 30px 16px;padding:8px 14px;font-size:15px;gap:8px}
+  .sgd>summary.sg.pre{grid-template-columns:56px 1fr 22px 1fr}
 }
 .sgq .bx{color:var(--acc2);font-weight:700;text-decoration:none;margin-left:auto}
 .sgq .bx:hover{text-decoration:underline}
