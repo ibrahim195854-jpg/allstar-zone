@@ -240,7 +240,10 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
   background:linear-gradient(180deg,var(--gradA),#0d131c);border:1px solid var(--line2);
   border-radius:20px 20px 0 0;padding:0 0 20px;
   transform:translateY(102%);transition:transform .26s cubic-bezier(.2,.8,.2,1);
-  pointer-events:none}
+  pointer-events:none;max-width:100%;overflow-x:clip}
+/* nothing inside a sheet may push it past the screen: a field that is wider than its
+   box is clipped inside the sheet instead of dragging the sheet off the edge */
+.sheet input,.sheet select,.sheet textarea,.sheet button{box-sizing:border-box;max-width:100%}
 /* a closed sheet is invisible but still laid out, so it must not swallow taps on the
    page underneath; the moment it opens it takes them again */
 .sheet.on{transform:translateY(0);pointer-events:auto}
@@ -1188,7 +1191,7 @@ html[data-theme="light"] .acct.on .aav{background:linear-gradient(180deg,#4f86f7
 .afld{display:block;margin-bottom:12px}
 .afld>span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
   color:var(--tx3);margin-bottom:6px}
-.afld input{width:100%;height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--line2);
+.afld input{width:100%;box-sizing:border-box;max-width:100%;height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--line2);
   background:rgba(255,255,255,.05);color:var(--tx);font-family:inherit;font-size:16px;font-weight:600;
   -webkit-appearance:none;appearance:none}
 html[data-theme="light"] .afld input{background:#fff}
