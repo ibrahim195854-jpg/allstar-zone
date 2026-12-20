@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://allstarzone.netlify.app/sitemap.xml
+Sitemap: https://ibrahim195854-jpg.github.io/sitemap.xml
