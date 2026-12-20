@@ -219,7 +219,7 @@ wr(T + 'box.json', boxes);
 console.log('box scores', Object.keys(boxes).length, 'fetched now', fetched, 'wanted', want.length);
 
 /* 6. standings */
-const stand = await get(`${WEBV2}/standings?region=us&lang=en&contentorigin=espn&type=0&season=${SEASON}&seasontype=${SEASONTYPE}`);
+const stand = await get(`${WEBV2}/standings?region=us&lang=en&contentorigin=espn&type=0&season=${SEASON}&seasontype=${SEASONTYPE}&_=${Date.now()}`);
 if (stand && stand.children) wr(T + 'nba_stand.json', stand);
 console.log('standings', stand && stand.children ? 'ok' : 'FAILED');
 
