@@ -20,9 +20,10 @@ export function buildStatic(snapshot) {
   const champs = snapshot.champs || { seasons: [], totals: {} };
   const chTot = ab => champs.totals[ab] || { t: 0, r: 0, f: 0, c: 0 };
   const chBox = ab => { const r = chTot(ab);
+    const trophy = `<svg class="chtrophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3.6a5 5 0 0 1-10 0V4Z"/><path d="M7 5.4H4.6A2.4 2.4 0 0 0 7 9.8"/><path d="M17 5.4h2.4A2.4 2.4 0 0 1 17 9.8"/><path d="M12 12.6V16"/><path d="M10 16h4l1 3H9z"/></svg>`;
     return `<div class="chbox"><div class="chbh">Championships</div><div class="chbrow">` +
-      `<div class="chc"><b>${r.t}</b><i>NBA titles</i></div><div class="chc"><b>${r.r}</b><i>Runner-up</i></div>` +
-      `<div class="chc"><b>${r.c}</b><i>Conference titles</i></div><div class="chc"><b>${r.f}</b><i>Finals</i></div>` +
+      `<div class="chc"><b>${r.t}${trophy}</b><i>Titles</i></div><div class="chc"><b>${r.r}</b><i>Runner-up</i></div>` +
+      `<div class="chc"><b>${r.c}</b><i>Conference</i></div><div class="chc"><b>${r.f}</b><i>Finals</i></div>` +
       `</div></div>`; };
   const chSide = (ab, hist) => (meta[ab]
     ? `<a class="chlnk" href="#team-${esc(ab)}"><span class="lgimg tl-${esc(ab)}"></span>${esc(hist)}</a>`
