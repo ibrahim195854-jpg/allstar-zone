@@ -1,0 +1,819 @@
+{
+ "gen": "2026-12-21",
+ "src": "NBA.com, History of NBA champions (nba.com/news/history-nba-champions); franchise records cross-checked against the List of NBA champions totals (wins, losses, appearances, championship years)",
+ "first": "1946-47",
+ "last": "2025-26",
+ "confFrom": "1970-71",
+ "seasons": [
+  {
+   "s": "1946-47",
+   "c": "GS",
+   "r": "XX-CHS",
+   "cn": "Philadelphia Warriors",
+   "rn": "Chicago Stags",
+   "res": "4-1"
+  },
+  {
+   "s": "1947-48",
+   "c": "XX-BAL",
+   "r": "GS",
+   "cn": "Baltimore Bullets",
+   "rn": "Philadelphia Warriors",
+   "res": "4-2"
+  },
+  {
+   "s": "1948-49",
+   "c": "LAL",
+   "r": "XX-WAC",
+   "cn": "Minneapolis Lakers",
+   "rn": "Washington Capitols",
+   "res": "4-2"
+  },
+  {
+   "s": "1949-50",
+   "c": "LAL",
+   "r": "PHI",
+   "cn": "Minneapolis Lakers",
+   "rn": "Syracuse Nationals",
+   "res": "4-2"
+  },
+  {
+   "s": "1950-51",
+   "c": "SAC",
+   "r": "NY",
+   "cn": "Rochester Royals",
+   "rn": "New York Knicks",
+   "res": "4-3"
+  },
+  {
+   "s": "1951-52",
+   "c": "LAL",
+   "r": "NY",
+   "cn": "Minneapolis Lakers",
+   "rn": "New York Knicks",
+   "res": "4-1"
+  },
+  {
+   "s": "1952-53",
+   "c": "LAL",
+   "r": "NY",
+   "cn": "Minneapolis Lakers",
+   "rn": "New York Knicks",
+   "res": "4-1"
+  },
+  {
+   "s": "1953-54",
+   "c": "LAL",
+   "r": "PHI",
+   "cn": "Minneapolis Lakers",
+   "rn": "Syracuse Nationals",
+   "res": "4-3"
+  },
+  {
+   "s": "1954-55",
+   "c": "PHI",
+   "r": "DET",
+   "cn": "Syracuse Nationals",
+   "rn": "Ft. Wayne Pistons",
+   "res": "4-3"
+  },
+  {
+   "s": "1955-56",
+   "c": "GS",
+   "r": "DET",
+   "cn": "Philadelphia Warriors",
+   "rn": "Ft. Wayne Pistons",
+   "res": "4-1"
+  },
+  {
+   "s": "1956-57",
+   "c": "BOS",
+   "r": "ATL",
+   "cn": "Boston Celtics",
+   "rn": "St. Louis Hawks",
+   "res": "4-3"
+  },
+  {
+   "s": "1957-58",
+   "c": "ATL",
+   "r": "BOS",
+   "cn": "St. Louis Hawks",
+   "rn": "Boston Celtics",
+   "res": "4-2"
+  },
+  {
+   "s": "1958-59",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Minneapolis Lakers",
+   "res": "4-0"
+  },
+  {
+   "s": "1959-60",
+   "c": "BOS",
+   "r": "ATL",
+   "cn": "Boston Celtics",
+   "rn": "St. Louis Hawks",
+   "res": "4-3"
+  },
+  {
+   "s": "1960-61",
+   "c": "BOS",
+   "r": "ATL",
+   "cn": "Boston Celtics",
+   "rn": "St. Louis Hawks",
+   "res": "4-1"
+  },
+  {
+   "s": "1961-62",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-3"
+  },
+  {
+   "s": "1962-63",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-2"
+  },
+  {
+   "s": "1963-64",
+   "c": "BOS",
+   "r": "GS",
+   "cn": "Boston Celtics",
+   "rn": "San Francisco Warriors",
+   "res": "4-1"
+  },
+  {
+   "s": "1964-65",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-1"
+  },
+  {
+   "s": "1965-66",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-3"
+  },
+  {
+   "s": "1966-67",
+   "c": "PHI",
+   "r": "GS",
+   "cn": "Philadelphia 76ers",
+   "rn": "San Francisco Warriors",
+   "res": "4-2"
+  },
+  {
+   "s": "1967-68",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-2"
+  },
+  {
+   "s": "1968-69",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-3"
+  },
+  {
+   "s": "1969-70",
+   "c": "NY",
+   "r": "LAL",
+   "cn": "New York Knicks",
+   "rn": "Los Angeles Lakers",
+   "res": "4-3"
+  },
+  {
+   "s": "1970-71",
+   "c": "MIL",
+   "r": "WSH",
+   "cn": "Milwaukee Bucks",
+   "rn": "Baltimore Bullets",
+   "res": "4-0"
+  },
+  {
+   "s": "1971-72",
+   "c": "LAL",
+   "r": "NY",
+   "cn": "Los Angeles Lakers",
+   "rn": "New York Knicks",
+   "res": "4-1"
+  },
+  {
+   "s": "1972-73",
+   "c": "NY",
+   "r": "LAL",
+   "cn": "New York Knicks",
+   "rn": "Los Angeles Lakers",
+   "res": "4-1"
+  },
+  {
+   "s": "1973-74",
+   "c": "BOS",
+   "r": "MIL",
+   "cn": "Boston Celtics",
+   "rn": "Milwaukee Bucks",
+   "res": "4-3"
+  },
+  {
+   "s": "1974-75",
+   "c": "GS",
+   "r": "WSH",
+   "cn": "Golden State Warriors",
+   "rn": "Washington Bullets",
+   "res": "4-0"
+  },
+  {
+   "s": "1975-76",
+   "c": "BOS",
+   "r": "PHX",
+   "cn": "Boston Celtics",
+   "rn": "Phoenix Suns",
+   "res": "4-2"
+  },
+  {
+   "s": "1976-77",
+   "c": "POR",
+   "r": "PHI",
+   "cn": "Portland Trail Blazers",
+   "rn": "Philadelphia 76ers",
+   "res": "4-2"
+  },
+  {
+   "s": "1977-78",
+   "c": "WSH",
+   "r": "OKC",
+   "cn": "Washington Bullets",
+   "rn": "Seattle SuperSonics",
+   "res": "4-3"
+  },
+  {
+   "s": "1978-79",
+   "c": "OKC",
+   "r": "WSH",
+   "cn": "Seattle SuperSonics",
+   "rn": "Washington Bullets",
+   "res": "4-1"
+  },
+  {
+   "s": "1979-80",
+   "c": "LAL",
+   "r": "PHI",
+   "cn": "Los Angeles Lakers",
+   "rn": "Philadelphia 76ers",
+   "res": "4-2"
+  },
+  {
+   "s": "1980-81",
+   "c": "BOS",
+   "r": "HOU",
+   "cn": "Boston Celtics",
+   "rn": "Houston Rockets",
+   "res": "4-2"
+  },
+  {
+   "s": "1981-82",
+   "c": "LAL",
+   "r": "PHI",
+   "cn": "Los Angeles Lakers",
+   "rn": "Philadelphia 76ers",
+   "res": "4-2"
+  },
+  {
+   "s": "1982-83",
+   "c": "PHI",
+   "r": "LAL",
+   "cn": "Philadelphia 76ers",
+   "rn": "Los Angeles Lakers",
+   "res": "4-0"
+  },
+  {
+   "s": "1983-84",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-3"
+  },
+  {
+   "s": "1984-85",
+   "c": "LAL",
+   "r": "BOS",
+   "cn": "Los Angeles Lakers",
+   "rn": "Boston Celtics",
+   "res": "4-2"
+  },
+  {
+   "s": "1985-86",
+   "c": "BOS",
+   "r": "HOU",
+   "cn": "Boston Celtics",
+   "rn": "Houston Rockets",
+   "res": "4-2"
+  },
+  {
+   "s": "1986-87",
+   "c": "LAL",
+   "r": "BOS",
+   "cn": "Los Angeles Lakers",
+   "rn": "Boston Celtics",
+   "res": "4-2"
+  },
+  {
+   "s": "1987-88",
+   "c": "LAL",
+   "r": "DET",
+   "cn": "Los Angeles Lakers",
+   "rn": "Detroit Pistons",
+   "res": "4-3"
+  },
+  {
+   "s": "1988-89",
+   "c": "DET",
+   "r": "LAL",
+   "cn": "Detroit Pistons",
+   "rn": "Los Angeles Lakers",
+   "res": "4-0"
+  },
+  {
+   "s": "1989-90",
+   "c": "DET",
+   "r": "POR",
+   "cn": "Detroit Pistons",
+   "rn": "Portland Trail Blazers",
+   "res": "4-1"
+  },
+  {
+   "s": "1990-91",
+   "c": "CHI",
+   "r": "LAL",
+   "cn": "Chicago Bulls",
+   "rn": "Los Angeles Lakers",
+   "res": "4-1"
+  },
+  {
+   "s": "1991-92",
+   "c": "CHI",
+   "r": "POR",
+   "cn": "Chicago Bulls",
+   "rn": "Portland Trail Blazers",
+   "res": "4-2"
+  },
+  {
+   "s": "1992-93",
+   "c": "CHI",
+   "r": "PHX",
+   "cn": "Chicago Bulls",
+   "rn": "Phoenix Suns",
+   "res": "4-2"
+  },
+  {
+   "s": "1993-94",
+   "c": "HOU",
+   "r": "NY",
+   "cn": "Houston Rockets",
+   "rn": "New York Knicks",
+   "res": "4-3"
+  },
+  {
+   "s": "1994-95",
+   "c": "HOU",
+   "r": "ORL",
+   "cn": "Houston Rockets",
+   "rn": "Orlando Magic",
+   "res": "4-0"
+  },
+  {
+   "s": "1995-96",
+   "c": "CHI",
+   "r": "OKC",
+   "cn": "Chicago Bulls",
+   "rn": "Seattle SuperSonics",
+   "res": "4-2"
+  },
+  {
+   "s": "1996-97",
+   "c": "CHI",
+   "r": "UTAH",
+   "cn": "Chicago Bulls",
+   "rn": "Utah Jazz",
+   "res": "4-2"
+  },
+  {
+   "s": "1997-98",
+   "c": "CHI",
+   "r": "UTAH",
+   "cn": "Chicago Bulls",
+   "rn": "Utah Jazz",
+   "res": "4-2"
+  },
+  {
+   "s": "1998-99",
+   "c": "SA",
+   "r": "NY",
+   "cn": "San Antonio Spurs",
+   "rn": "New York Knicks",
+   "res": "4-1"
+  },
+  {
+   "s": "1999-00",
+   "c": "LAL",
+   "r": "IND",
+   "cn": "Los Angeles Lakers",
+   "rn": "Indiana Pacers",
+   "res": "4-2"
+  },
+  {
+   "s": "2000-01",
+   "c": "LAL",
+   "r": "PHI",
+   "cn": "Los Angeles Lakers",
+   "rn": "Philadelphia 76ers",
+   "res": "4-1"
+  },
+  {
+   "s": "2001-02",
+   "c": "LAL",
+   "r": "BKN",
+   "cn": "Los Angeles Lakers",
+   "rn": "New Jersey Nets",
+   "res": "4-0"
+  },
+  {
+   "s": "2002-03",
+   "c": "SA",
+   "r": "BKN",
+   "cn": "San Antonio Spurs",
+   "rn": "New Jersey Nets",
+   "res": "4-2"
+  },
+  {
+   "s": "2003-04",
+   "c": "DET",
+   "r": "LAL",
+   "cn": "Detroit Pistons",
+   "rn": "Los Angeles Lakers",
+   "res": "4-1"
+  },
+  {
+   "s": "2004-05",
+   "c": "SA",
+   "r": "DET",
+   "cn": "San Antonio Spurs",
+   "rn": "Detroit Pistons",
+   "res": "4-3"
+  },
+  {
+   "s": "2005-06",
+   "c": "MIA",
+   "r": "DAL",
+   "cn": "Miami Heat",
+   "rn": "Dallas Mavericks",
+   "res": "4-2"
+  },
+  {
+   "s": "2006-07",
+   "c": "SA",
+   "r": "CLE",
+   "cn": "San Antonio Spurs",
+   "rn": "Cleveland Cavaliers",
+   "res": "4-0"
+  },
+  {
+   "s": "2007-08",
+   "c": "BOS",
+   "r": "LAL",
+   "cn": "Boston Celtics",
+   "rn": "Los Angeles Lakers",
+   "res": "4-2"
+  },
+  {
+   "s": "2008-09",
+   "c": "LAL",
+   "r": "ORL",
+   "cn": "Los Angeles Lakers",
+   "rn": "Orlando Magic",
+   "res": "4-1"
+  },
+  {
+   "s": "2009-10",
+   "c": "LAL",
+   "r": "BOS",
+   "cn": "Los Angeles Lakers",
+   "rn": "Boston Celtics",
+   "res": "4-3"
+  },
+  {
+   "s": "2010-11",
+   "c": "DAL",
+   "r": "MIA",
+   "cn": "Dallas Mavericks",
+   "rn": "Miami Heat",
+   "res": "4-2"
+  },
+  {
+   "s": "2011-12",
+   "c": "MIA",
+   "r": "OKC",
+   "cn": "Miami Heat",
+   "rn": "Oklahoma City Thunder",
+   "res": "4-1"
+  },
+  {
+   "s": "2012-13",
+   "c": "MIA",
+   "r": "SA",
+   "cn": "Miami Heat",
+   "rn": "San Antonio Spurs",
+   "res": "4-3"
+  },
+  {
+   "s": "2013-14",
+   "c": "SA",
+   "r": "MIA",
+   "cn": "San Antonio Spurs",
+   "rn": "Miami Heat",
+   "res": "4-1"
+  },
+  {
+   "s": "2014-15",
+   "c": "GS",
+   "r": "CLE",
+   "cn": "Golden State Warriors",
+   "rn": "Cleveland Cavaliers",
+   "res": "4-2"
+  },
+  {
+   "s": "2015-16",
+   "c": "CLE",
+   "r": "GS",
+   "cn": "Cleveland Cavaliers",
+   "rn": "Golden State Warriors",
+   "res": "4-3"
+  },
+  {
+   "s": "2016-17",
+   "c": "GS",
+   "r": "CLE",
+   "cn": "Golden State Warriors",
+   "rn": "Cleveland Cavaliers",
+   "res": "4-1"
+  },
+  {
+   "s": "2017-18",
+   "c": "GS",
+   "r": "CLE",
+   "cn": "Golden State Warriors",
+   "rn": "Cleveland Cavaliers",
+   "res": "4-0"
+  },
+  {
+   "s": "2018-19",
+   "c": "TOR",
+   "r": "GS",
+   "cn": "Toronto Raptors",
+   "rn": "Golden State Warriors",
+   "res": "4-2"
+  },
+  {
+   "s": "2019-20",
+   "c": "LAL",
+   "r": "MIA",
+   "cn": "Los Angeles Lakers",
+   "rn": "Miami Heat",
+   "res": "4-2"
+  },
+  {
+   "s": "2020-21",
+   "c": "MIL",
+   "r": "PHX",
+   "cn": "Milwaukee Bucks",
+   "rn": "Phoenix Suns",
+   "res": "4-2"
+  },
+  {
+   "s": "2021-22",
+   "c": "GS",
+   "r": "BOS",
+   "cn": "Golden State Warriors",
+   "rn": "Boston Celtics",
+   "res": "4-2"
+  },
+  {
+   "s": "2022-23",
+   "c": "DEN",
+   "r": "MIA",
+   "cn": "Denver Nuggets",
+   "rn": "Miami Heat",
+   "res": "4-1"
+  },
+  {
+   "s": "2023-24",
+   "c": "BOS",
+   "r": "DAL",
+   "cn": "Boston Celtics",
+   "rn": "Dallas Mavericks",
+   "res": "4-1"
+  },
+  {
+   "s": "2024-25",
+   "c": "OKC",
+   "r": "IND",
+   "cn": "Oklahoma City Thunder",
+   "rn": "Indiana Pacers",
+   "res": "4-3"
+  },
+  {
+   "s": "2025-26",
+   "c": "NY",
+   "r": "SA",
+   "cn": "New York Knicks",
+   "rn": "San Antonio Spurs",
+   "res": "4-1"
+  }
+ ],
+ "totals": {
+  "GS": {
+   "t": 7,
+   "r": 5,
+   "f": 12,
+   "c": 7
+  },
+  "XX-CHS": {
+   "t": 0,
+   "r": 1,
+   "f": 1,
+   "c": 0
+  },
+  "XX-BAL": {
+   "t": 1,
+   "r": 0,
+   "f": 1,
+   "c": 0
+  },
+  "LAL": {
+   "t": 17,
+   "r": 15,
+   "f": 32,
+   "c": 19
+  },
+  "XX-WAC": {
+   "t": 0,
+   "r": 1,
+   "f": 1,
+   "c": 0
+  },
+  "PHI": {
+   "t": 3,
+   "r": 6,
+   "f": 9,
+   "c": 5
+  },
+  "SAC": {
+   "t": 1,
+   "r": 0,
+   "f": 1,
+   "c": 0
+  },
+  "NY": {
+   "t": 3,
+   "r": 6,
+   "f": 9,
+   "c": 5
+  },
+  "DET": {
+   "t": 3,
+   "r": 4,
+   "f": 7,
+   "c": 5
+  },
+  "BOS": {
+   "t": 18,
+   "r": 5,
+   "f": 23,
+   "c": 11
+  },
+  "ATL": {
+   "t": 1,
+   "r": 3,
+   "f": 4,
+   "c": 0
+  },
+  "MIL": {
+   "t": 2,
+   "r": 1,
+   "f": 3,
+   "c": 3
+  },
+  "WSH": {
+   "t": 1,
+   "r": 3,
+   "f": 4,
+   "c": 4
+  },
+  "PHX": {
+   "t": 0,
+   "r": 3,
+   "f": 3,
+   "c": 3
+  },
+  "POR": {
+   "t": 1,
+   "r": 2,
+   "f": 3,
+   "c": 3
+  },
+  "OKC": {
+   "t": 2,
+   "r": 3,
+   "f": 5,
+   "c": 5
+  },
+  "HOU": {
+   "t": 2,
+   "r": 2,
+   "f": 4,
+   "c": 4
+  },
+  "CHI": {
+   "t": 6,
+   "r": 0,
+   "f": 6,
+   "c": 6
+  },
+  "ORL": {
+   "t": 0,
+   "r": 2,
+   "f": 2,
+   "c": 2
+  },
+  "UTAH": {
+   "t": 0,
+   "r": 2,
+   "f": 2,
+   "c": 2
+  },
+  "SA": {
+   "t": 5,
+   "r": 2,
+   "f": 7,
+   "c": 7
+  },
+  "IND": {
+   "t": 0,
+   "r": 2,
+   "f": 2,
+   "c": 2
+  },
+  "BKN": {
+   "t": 0,
+   "r": 2,
+   "f": 2,
+   "c": 2
+  },
+  "MIA": {
+   "t": 3,
+   "r": 4,
+   "f": 7,
+   "c": 7
+  },
+  "DAL": {
+   "t": 1,
+   "r": 2,
+   "f": 3,
+   "c": 3
+  },
+  "CLE": {
+   "t": 1,
+   "r": 4,
+   "f": 5,
+   "c": 5
+  },
+  "TOR": {
+   "t": 1,
+   "r": 0,
+   "f": 1,
+   "c": 1
+  },
+  "DEN": {
+   "t": 1,
+   "r": 0,
+   "f": 1,
+   "c": 1
+  }
+ }
+}

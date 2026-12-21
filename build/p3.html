@@ -13,6 +13,7 @@ function renderChrome(){
   document.getElementById("tabStand").textContent=t("standings");
   document.getElementById("tabStats").textContent=t("statLbl");
   document.getElementById("tabTeams").textContent=t("teams");
+  document.getElementById("tabChamp").textContent=t("chTab");
   document.getElementById("confEast").textContent=t("east");
   document.getElementById("confWest").textContent=t("west");
   document.getElementById("mDay").textContent=t("modeDay");
@@ -27,12 +28,21 @@ function renderChrome(){
   document.getElementById("tabStand").classList.toggle("on",state.view==="standings");
   document.getElementById("tabStats").classList.toggle("on",state.view==="stats");
   document.getElementById("tabTeams").classList.toggle("on",state.view==="teams");
+  document.getElementById("tabChamp").classList.toggle("on",state.view==="champions");
+  /* keep the lit destination in view on a narrow strip, whichever one it is */
+  (function(){var _on=document.querySelector(".tabs .tab.on")||document.getElementById("tabGames");
+    tabIntoView(_on);
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){tabIntoView(_on)});
+  })();
   /* the rail now holds only Season, so its highlight follows that view */
   [].forEach.call(document.querySelectorAll(".shellrail .rl[data-view]"),function(b){
     b.classList.toggle("on",b.getAttribute("data-view")===state.view);});
   document.getElementById("viewGames").hidden=!gamesView;
   document.getElementById("viewStand").hidden=state.view!=="standings";
   document.getElementById("viewTeams").hidden=state.view!=="teams";
+  document.getElementById("viewChampions").hidden=state.view!=="champions";
+  /* a first paint or a reload straight onto the champions view still has to fill it */
+  if(state.view==="champions"){var _cw=document.getElementById("champWrap");if(_cw&&!_cw.firstChild)renderChamps()}
   document.getElementById("viewStats").hidden=state.view!=="stats";
   if(state.view==="stats"){
     document.getElementById("statsTitle").textContent=t("statLbl");
@@ -454,6 +464,49 @@ function injDot(name,abbr,id){
 }
 function tlink(id,abbr,inner){return '<a class="tlk" href="#team-'+esc(abbr||"")+'" data-team="'+esc(id||"")+
   '" data-abbr="'+esc(abbr||"")+'">'+inner+"</a>"}
+/* ---------- championships: baked into champions.json at build time, never fetched at runtime ---------- */
+/* five tabs on a phone: keep the lit one in the strip, without moving the page */
+function tabIntoView(b){
+  if(!b)return;
+  var c=b.parentNode;if(!c||c.scrollWidth<=c.clientWidth+1)return;
+  var cr=c.getBoundingClientRect(),br=b.getBoundingClientRect();
+  var l=br.left-cr.left+c.scrollLeft,r=l+br.width;
+  if(l<c.scrollLeft)c.scrollLeft=Math.max(0,l-8);
+  else if(r>c.scrollLeft+c.clientWidth)c.scrollLeft=r-c.clientWidth+8;
+}
+window.addEventListener("resize",function(){
+  var on=document.querySelector(".tabs .tab.on");if(on)tabIntoView(on);});
+function champTotals(abbr){
+  var c=SNAPSHOT&&SNAPSHOT.champs;
+  if(!c||!c.totals)return null;
+  return c.totals[abbr]||{t:0,r:0,f:0,c:0};
+}
+function champBoxHTML(abbr){
+  var r=champTotals(abbr);if(!r)return "";
+  var cell=function(v,k){return '<div class="chc"><b>'+v+'</b><i>'+esc(t(k))+"</i></div>"};
+  return '<div class="chbox"><div class="chbh">'+esc(t("chBox"))+"</div>"+
+    '<div class="chbrow">'+cell(r.t,"chTitles")+cell(r.r,"chRunner")+cell(r.c,"chConf")+cell(r.f,"chFinals")+"</div></div>";
+}
+function renderChamps(){
+  var el=document.getElementById("champWrap");if(!el)return;
+  var c=SNAPSHOT&&SNAPSHOT.champs;
+  if(!c||!c.seasons||!c.seasons.length){el.hidden=true;el.innerHTML="";return}
+  var ids={},st=(SNAPSHOT&&SNAPSHOT.standings)||{};
+  (st.east||[]).concat(st.west||[]).forEach(function(e){if(e&&e.abbr)ids[e.abbr]=e.id});
+  var side=function(ab,hist){
+    if(ids[ab])return '<span class="chlnk tname" data-team="'+esc(ids[ab])+'" data-abbr="'+esc(ab)+'">'+logoHTML(ab)+esc(hist)+"</span>";
+    return '<span class="cdef">'+esc(hist)+"</span>";
+  };
+  var rows=c.seasons.slice().reverse().map(function(g){
+    return '<tr><td class="se">'+esc(g.s)+'</td><td class="ch">'+side(g.c,g.cn)+
+      '</td><td class="ru"><i class="chvs">'+esc(t("chVs"))+"</i>"+side(g.r,g.rn)+
+      '</td><td class="rs">'+esc(g.res)+"</td></tr>";
+  }).join("");
+  el.hidden=false;
+  el.innerHTML='<div class="chsrc">'+esc(t("chSrc"))+"</div>"+
+    '<div class="chtblwrap"><table class="chtbl"><thead><tr><th>'+esc(t("chSeason"))+"</th><th>"+esc(t("chChamp"))+
+    "</th><th>"+esc(t("chRunner"))+"</th><th>"+esc(t("chResult"))+"</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+}
 function teamSheetHTML(abbr,id){
   var f=findTeam(id), e=f?f.team:null;
   var name=teamName(abbr||(e&&e.abbr)||"",true)||abbr;
@@ -515,6 +568,7 @@ function teamSheetHTML(abbr,id){
     });
   }
   body+="</details>";
+  body+=champBoxHTML(rAb);
   return head+body+"</div>";
 }
 function bindClose(){var c=document.getElementById("closeSheet");if(c)c.onclick=closeSheet}
@@ -1101,6 +1155,7 @@ function setView(v){
   state.view=v;renderChrome();
   if(v==="standings"){if(state.stand)renderStandings();else loadStandings()}
   else if(v==="teams")renderTeams();
+  else if(v==="champions")renderChamps();
   else if(v==="stats")renderStats();
   else if(v==="season"){if(state.mode!=="past")setMode("past")}
   else if(state.mode!=="day")renderSeason();
@@ -1172,6 +1227,7 @@ function boot(){
   document.getElementById("tabStand").onclick=function(){setView("standings")};
   document.getElementById("tabStats").onclick=function(){setView("stats")};
   document.getElementById("tabTeams").onclick=function(){setView("teams")};
+  document.getElementById("tabChamp").onclick=function(){setView("champions")};
   /* the phone caption line carries a second copy of the mode switch */
   var modeClick=function(e){
     var b=e.target.closest("[data-mode]");if(b)setMode(b.getAttribute("data-mode"));

@@ -29,7 +29,7 @@
     <button class="acct" id="acctBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Sign in"><span class="aav" id="acctAv" aria-hidden="true"></span><span class="atx" id="acctTx"></span><span class="adot" id="acctDot" hidden></span></button>
     <details class="menu" id="menu">
       <summary aria-label="Menu" role="button"><span class="burger"></span></summary>
-      <div class="mpanel"><div class="msearch"><input id="q" type="search" autocomplete="off" aria-label="Search"><div class="qres" id="qres"></div></div><a href="#todaySec" data-i18n="today">Today</a><a href="#seasonSec" data-i18n="season">Season</a><a href="#statsSec" data-i18n="statLbl">Stats</a><a href="#standSec" data-i18n="standings">Standings</a><a href="#teamsSec" data-i18n="teams">Teams</a>
+      <div class="mpanel"><div class="msearch"><input id="q" type="search" autocomplete="off" aria-label="Search"><div class="qres" id="qres"></div></div><a href="#todaySec" data-i18n="today">Today</a><a href="#seasonSec" data-i18n="season">Season</a><a href="#statsSec" data-i18n="statLbl">Stats</a><a href="#standSec" data-i18n="standings">Standings</a><a href="#teamsSec" data-i18n="teams">Teams</a><a href="#champSec" data-i18n="chTab">Champions</a>
         <div class="mctl">
           <div class="mset"><span data-i18n="themeLbl">Theme</span><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></div>
           <div class="mset"><span data-i18n="langLbl">Language</span><button data-lang-set="en">EN</button><button data-lang-set="de">DE</button><button data-lang-set="fr">FR</button><button data-lang-set="es">ES</button></div>
@@ -41,6 +41,7 @@
     <button class="tab" id="tabStand" data-view="standings"></button>
     <button class="tab" id="tabStats" data-view="stats"></button>
     <button class="tab" id="tabTeams" data-view="teams"></button>
+    <button class="tab" id="tabChamp" data-view="champions"></button>
   </div>
 </header>
 
@@ -99,6 +100,11 @@
     <div class="tvgrid" id="teamsGrid"></div>
   </section>
 
+  <section id="viewChampions" hidden aria-labelledby="hChampions">
+    <h2 class="vhead" id="hChampions" data-i18n="chHistory"></h2>
+    <div class="champwrap" id="champWrap" hidden></div>
+  </section>
+
   <section id="viewStats" hidden aria-labelledby="statsTitle">
     <h2 class="sh2" id="statsTitle"></h2>
     <p class="statsub" id="statsSub"></p>
@@ -144,6 +150,8 @@ var S = {
   upd:"Updated", src:"AllStar Zone · Data from ESPN", tzNote:"All times {tz}",
   record:"Record", seed:"Conf. seed", streak:"Streak", last10:"Last 10",
   recent:"Recent results", next:"Next game", noRecent:"No results yet",
+  chBox:"Championships", chTitles:"NBA titles", chRunner:"Runner-up", chConf:"Conference titles", chFinals:"Finals",
+  chHistory:"Champions by season", chSeason:"Season", chChamp:"Champion", chResult:"Result", chVs:"vs", chTab:"Champions", chSrc:"NBA champions list, 1946-47 to today",
   vs:"vs", home:"home", away:"away", w:"W", l:"L", gp:"games",
   season:"Season", rec:"Rec", loadingTeam:"Loading team…",
   nextUp:"Next up", noUpcoming:"No upcoming games found",
@@ -177,6 +185,8 @@ var DICTS = {
   upd:"Aktualisiert", src:"AllStar Zone · Daten von ESPN", tzNote:"Alle Zeiten: {tz}",
   record:"Bilanz", seed:"Setzplatz", streak:"Serie", last10:"Letzte 10",
   recent:"Letzte Ergebnisse", next:"Nächstes Spiel", noRecent:"Noch keine Ergebnisse",
+  chBox:"Meisterschaften", chTitles:"NBA-Titel", chRunner:"Vizemeister", chConf:"Conference-Titel", chFinals:"Finals",
+  chHistory:"Meister nach Saison", chSeason:"Saison", chChamp:"Meister", chResult:"Ergebnis", chVs:"gegen", chTab:"Meister", chSrc:"NBA-Meisterliste, 1946/47 bis heute",
   vs:"gegen", home:"heim", away:"auswärts", w:"S", l:"N", gp:"Spiele",
   season:"Saison", rec:"Bilanz", loadingTeam:"Team wird geladen…",
   nextUp:"Als Nächstes", noUpcoming:"Keine kommenden Spiele",
@@ -207,6 +217,8 @@ var DICTS = {
   upd:"Mis à jour", src:"AllStar Zone · Données ESPN", tzNote:"Heures : {tz}",
   record:"Bilan", seed:"Place", streak:"Série", last10:"10 derniers",
   recent:"Derniers résultats", next:"Prochain match", noRecent:"Pas encore de résultat",
+  chBox:"Titres", chTitles:"Titres NBA", chRunner:"Finaliste", chConf:"Titres de conférence", chFinals:"Finales",
+  chHistory:"Champions par saison", chSeason:"Saison", chChamp:"Champion", chResult:"Résultat", chVs:"vs", chTab:"Champions", chSrc:"Liste des champions NBA, 1946-47 à aujourd\u2019hui",
   vs:"contre", home:"domicile", away:"extérieur", w:"V", l:"D", gp:"matchs",
   season:"Saison", rec:"Bilan", loadingTeam:"Chargement de l'équipe…",
   nextUp:"À suivre", noUpcoming:"Aucun match à venir",
@@ -237,6 +249,8 @@ var DICTS = {
   upd:"Actualizado", src:"AllStar Zone · Datos de ESPN", tzNote:"Todas las horas: {tz}",
   record:"Balance", seed:"Puesto", streak:"Racha", last10:"Últimos 10",
   recent:"Últimos resultados", next:"Próximo partido", noRecent:"Aún no hay resultados",
+  chBox:"Títulos", chTitles:"Títulos NBA", chRunner:"Subcampeón", chConf:"Títulos de conferencia", chFinals:"Finales",
+  chHistory:"Campeones por temporada", chSeason:"Temporada", chChamp:"Campeón", chResult:"Resultado", chVs:"vs", chTab:"Campeones", chSrc:"Lista de campeones de la NBA, 1946-47 hasta hoy",
   vs:"vs", home:"local", away:"visitante", w:"G", l:"P", gp:"partidos",
   season:"Temporada", rec:"Balance", loadingTeam:"Cargando equipo…",
   nextUp:"A continuación", noUpcoming:"No hay próximos partidos",

@@ -16,6 +16,24 @@ export function buildStatic(snapshot) {
   const meta = snapshot.teamMeta || {};
   const name = ab => (meta[ab] && meta[ab][1]) || ab;
   const full = ab => (meta[ab] && meta[ab][2]) || name(ab);
+  /* championships: the same baked numbers the app uses, printed for a reader without JavaScript */
+  const champs = snapshot.champs || { seasons: [], totals: {} };
+  const chTot = ab => champs.totals[ab] || { t: 0, r: 0, f: 0, c: 0 };
+  const chBox = ab => { const r = chTot(ab);
+    return `<div class="chbox"><div class="chbh">Championships</div><div class="chbrow">` +
+      `<div class="chc"><b>${r.t}</b><i>NBA titles</i></div><div class="chc"><b>${r.r}</b><i>Runner-up</i></div>` +
+      `<div class="chc"><b>${r.c}</b><i>Conference titles</i></div><div class="chc"><b>${r.f}</b><i>Finals</i></div>` +
+      `</div></div>`; };
+  const chSide = (ab, hist) => (meta[ab]
+    ? `<a class="chlnk" href="#team-${esc(ab)}"><span class="lgimg tl-${esc(ab)}"></span>${esc(hist)}</a>`
+    : `<span class="cdef">${esc(hist)}</span>`);
+  const champHtml = champs.seasons.length
+    ? `<p class="chsrc">NBA champions list, 1946-47 to today</p>` +
+      `<div class="chtblwrap"><table class="chtbl"><thead><tr><th>Season</th><th>Champion</th><th>Runner-up</th><th>Result</th></tr></thead><tbody>` +
+      champs.seasons.slice().reverse().map(g => `<tr><td class="se">${esc(g.s)}</td><td class="ch">${chSide(g.c, g.cn)}</td>` +
+        `<td class="ru"><i class="chvs">vs</i>${chSide(g.r, g.rn)}</td><td class="rs">${esc(g.res)}</td></tr>`).join('') +
+      `</tbody></table></div>` : '';
+
   const st = snapshot.standings || { east: [], west: [] };
   const byAbbr = {};
   ['east', 'west'].forEach(k => (st[k] || []).forEach(e => { byAbbr[e.abbr] = { e, conf: k }; }));
@@ -292,7 +310,8 @@ export function buildStatic(snapshot) {
       '<a class="on" href="#todaySec">Games</a>' +
       '<a href="#standSec">Standings</a>' +
       '<a href="#statsSec">Stats</a>' +
-      '<a href="#teamsSec">Teams</a></div>';
+      '<a href="#teamsSec">Teams</a>' +
+      '<a href="#champSec">Champions</a></div>';
   }
   const hubDays = [0, 1, 2, 3].map(off => {
     const k = keyAt(off);
@@ -509,7 +528,7 @@ export function buildStatic(snapshot) {
           `</div></details>`;
       }
       return `<article class="tcard" id="team-${esc(e.abbr)}">${head}<div class="tbody">${stats}${next}${squad}${tstats}` +
-        `<details class="tstats"><summary>Recent results</summary>${recent}</details></div></article>`;
+        `<details class="tstats"><summary>Recent results</summary>${recent}</details>${chBox(e.abbr)}</div></article>`;
     }).join('');
   }
   const teamsHtml = `<div class="tgrid">${teamCard('east')}${teamCard('west')}</div>`;
@@ -547,6 +566,12 @@ export function buildStatic(snapshot) {
     `<h2 class="sh2">Teams</h2>`,
     `<p class="slead">Record, conference seed, streak, next game, the last ten results and the full squad.</p>`,
     teamsHtml,
+    `</section>`,
+
+    `<section class="sblock" id="champSec">`,
+    `<h2 class="sh2">Champions by season</h2>`,
+    `<p class="slead">Every NBA champion from the league's first season, from the NBA's own list, cross-checked against the record books.</p>`,
+    champHtml,
     `</section>`,
 
     `<div class="psheets" id="playerPages">` +

@@ -852,9 +852,12 @@ html.js #viewGames .hubrail{margin-top:14px}
   /* four tabs on a narrow phone: tighter padding and type, and a scroll rail only if a
      language still cannot fit, so the row never wraps and never gets taller */
   @media(max-width:430px){
-    .tabs{padding:10px 10px 0;gap:4px;overflow-x:auto;scrollbar-width:none}
+    .tabs{padding:10px 8px 0;gap:2px;overflow-x:auto;scrollbar-width:none;
+      scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .tabs::-webkit-scrollbar{display:none}
-    .tab{padding:0 7px;font-size:13px;min-width:0}
+    /* five destinations: each tab keeps its natural width and the strip scrolls,
+       so no label is squeezed, clipped or wrapped */
+    .tab{flex:0 0 auto;padding:0 6px;font-size:11.5px;min-width:0;scroll-snap-align:center}
   }
   .caprow{min-height:44px}
   .caprow .modebar.mbi button{padding:0 6px;min-height:44px;min-width:44px;display:flex;align-items:center}
@@ -1285,6 +1288,61 @@ html[data-theme="light"] .ahrow{background:rgba(255,255,255,.9)}
 .ahsc img{width:18px;height:18px;display:block}
 .ahsc b{color:var(--tx)}
 .ahdate{font-size:11.5px;font-weight:600;color:var(--tx3);flex:none}
+
+/* championships box on a team sheet: another glass panel, same metrics as the rest */
+.chbox{margin:16px 0 6px;padding:12px 14px 13px;border:1px solid var(--glassLine);border-radius:14px;
+  background:linear-gradient(180deg,var(--gradA),var(--gradB))}
+.chbh{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.chbrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.chc{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chc b{font-size:19px;font-weight:800;line-height:1.05;color:var(--tx);font-variant-numeric:tabular-nums}
+.chc i{font-size:10.5px;font-style:normal;line-height:1.25;color:var(--tx3)}
+/* champions by season */
+.champwrap{margin:2px 0 6px}
+.chsrc{margin:0 2px 10px;font-size:11.5px;color:var(--tx3)}
+.chhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:0 2px 9px}
+.chhead h3{margin:0;font-size:15px;font-weight:750;color:var(--tx)}
+.chhead span{font-size:11.5px;color:var(--tx3)}
+.chtblwrap{overflow:auto;max-height:min(62vh,560px);border:1px solid var(--glassLine);border-radius:14px;
+  background:linear-gradient(180deg,var(--gradA),var(--gradB));-webkit-overflow-scrolling:touch}
+table.chtbl{width:100%;border-collapse:collapse;font-size:13px}
+table.chtbl th{position:sticky;top:0;z-index:1;text-align:left;white-space:nowrap;padding:9px 10px;
+  font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tx3);
+  background:var(--panelSolid);border-bottom:1px solid var(--line)}
+table.chtbl td{padding:7px 10px;border-top:1px solid var(--w05);vertical-align:middle;color:var(--tx)}
+table.chtbl tr:first-child td{border-top:0}
+table.chtbl td.se{white-space:nowrap;color:var(--tx2);font-variant-numeric:tabular-nums}
+table.chtbl td.rs{text-align:right;white-space:nowrap;color:var(--tx2);font-variant-numeric:tabular-nums}
+table.chtbl .chlnk{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px;cursor:pointer}
+table.chtbl a.chlnk{text-decoration:none}
+table.chtbl .chlnk:hover{text-decoration:underline}
+table.chtbl .cdef{color:var(--tx3)}
+table.chtbl .lgimg{width:18px;height:18px}
+table.chtbl .chvs{display:none;font-style:normal;font-size:11px;font-weight:600;color:var(--tx3);margin-inline-end:5px}
+/* a phone gets one stacked block per season instead of a table that has to scroll sideways */
+@media(max-width:560px){
+  .chtblwrap{max-height:none;overflow:visible}
+  table.chtbl{font-size:13px}
+  table.chtbl thead{display:none}
+  table.chtbl tbody{display:block}
+  table.chtbl tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"se ch rs" "se ru rs";column-gap:9px;align-items:center;
+    padding:8px 12px;border-top:1px solid var(--w05)}
+  table.chtbl tr:first-child{border-top:0}
+  table.chtbl td{display:block;padding:0;border:0}
+  table.chtbl td.se{grid-area:se;align-self:center;font-size:11.5px;font-weight:600;color:var(--tx3)}
+  table.chtbl td.ch{grid-area:ch;min-width:0}
+  table.chtbl td.ru{grid-area:ru;margin-top:3px;min-width:0}
+  table.chtbl td.ru .chlnk,table.chtbl td.ru .cdef{font-weight:500;color:var(--tx3)}
+  table.chtbl td.rs{grid-area:rs;align-self:center;color:var(--tx3);font-size:12px}
+  table.chtbl .chvs{display:inline}
+  table.chtbl .chlnk{max-width:100%}
+}
+@media(max-width:420px){
+  .chbrow{grid-template-columns:1fr 1fr;row-gap:10px}
+  .chc b{font-size:17px}
+  .chc i{font-size:10px}
+}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 </head>

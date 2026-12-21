@@ -148,7 +148,8 @@ const snapshot = {
   season,
   teamMeta,
   standings: standings(rd(T + 'nba_stand.json')),
-  teams
+  teams,
+  champs: rd(DIR + 'champions.json')
 };
 
 let tpl = ['p1.html', 'p2.html', 'p3.html'].map(f => fs.readFileSync(DIR + f, 'utf8')).join('\n');
