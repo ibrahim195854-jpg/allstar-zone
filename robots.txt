@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ibrahim195854-jpg.github.io/sitemap.xml
+Sitemap: https://allstar-zone.github.io/sitemap.xml
