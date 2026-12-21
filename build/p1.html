@@ -1343,6 +1343,48 @@ table.chtbl .chvs{display:none;font-style:normal;font-size:11px;font-weight:600;
   .chc b{font-size:17px}
   .chc i{font-size:10px}
 }
+
+/* ---------- header search: reachable without opening the drawer ---------- */
+.hbar{position:relative}
+.hsearch{position:relative;flex:none;display:flex;align-items:center;gap:8px}
+.sbtn{width:38px;height:38px;padding:0;border-radius:50%;background:var(--w07);border:1px solid var(--w10);
+  display:grid;place-items:center;cursor:pointer;color:var(--tx)}
+html[data-theme="light"] .sbtn{background:rgba(255,255,255,.8)}
+.sbtn:hover{background:var(--w10)}
+.sbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sbtn:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.hsearch .sfield{display:none}
+.sbtn .ic-close{display:none}
+/* open on a phone: the field takes over the header row, so nothing below it moves */
+.hsearch.on{position:absolute;inset-inline:14px;top:50%;transform:translateY(-50%);z-index:70;
+  gap:0;background:rgba(18,23,37,.99);border:1px solid var(--glassLine);border-radius:999px;padding-inline-end:2px}
+html[data-theme="light"] .hsearch.on{background:#fff}
+.hsearch.on:focus-within{border-color:var(--acc)}
+.hbar.searching>:not(.hsearch){visibility:hidden}
+.hsearch.on .sfield{display:block;flex:1 1 auto;min-width:0;position:static}
+.hsearch.on .sbtn{background:transparent;border:0;width:38px;height:38px}
+.hsearch.on .sfield input{border:0;background:transparent;height:36px;padding:0 8px 0 14px}
+.hsearch.on .sfield input:focus{border:0}
+.hsearch.on .sbtn .ic-search{display:none}
+.hsearch.on .sbtn .ic-close{display:block}
+.hsearch .sfield input{width:100%;box-sizing:border-box;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--glassLine);background:rgba(18,23,37,.99);color:var(--tx);font-size:14px;font-family:inherit}
+html[data-theme="light"] .hsearch .sfield input{background:#fff}
+.hsearch .sfield input::placeholder{color:var(--tx3)}
+.hsearch input[type="search"]::-webkit-search-cancel-button,.hsearch input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.hsearch .sfield input:focus{outline:none;border-color:var(--acc)}
+.hsearch .qres{position:absolute;inset-inline:0;top:calc(100% + 8px);width:auto;box-sizing:border-box;
+  margin:0;padding:6px;max-height:min(60vh,320px);background:rgba(18,23,37,.995);border:1px solid var(--glassLine);
+  border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.5);z-index:80}
+html[data-theme="light"] .hsearch .qres{background:#fff;box-shadow:0 24px 60px rgba(15,23,42,.16)}
+.hsearch .qres:empty{display:none}
+/* the wordmark gives way to the search control on phone widths; the AZ mark still links home */
+@media(max-width:479px){.brand{display:none}}
+@media(min-width:760px){
+  .hsearch{width:260px}
+  .sbtn{display:none}
+  .hsearch .sfield{display:block;position:relative;width:100%}
+}
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 </head>

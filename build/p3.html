@@ -1261,6 +1261,15 @@ function boot(){
     else if(h==="teamsSec")setView("teams");
     else if(h==="champSec")setView("champions");
   });
+  var hs=document.getElementById("hsearch"),sbtn=document.getElementById("sbtn");
+  if(hs&&sbtn){
+    var hbar=document.querySelector(".hbar");
+    var setSearch=function(on){hs.classList.toggle("on",on);if(hbar)hbar.classList.toggle("searching",on);sbtn.setAttribute("aria-expanded",on?"true":"false");
+      if(on){var qi=document.getElementById("q");if(qi){try{qi.focus();qi.select()}catch(e){}}}};
+    sbtn.addEventListener("click",function(e){e.preventDefault();setSearch(!hs.classList.contains("on"))});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&hs.classList.contains("on")){setSearch(false);sbtn.focus()}});
+    document.addEventListener("pointerdown",function(e){if(hs.classList.contains("on")&&!hs.contains(e.target))setSearch(false)},true);
+  }
   document.getElementById("confEast").onclick=function(){state.conf="east";renderStandings()};
   document.addEventListener("keydown",trapSheet);
   var q=document.getElementById("q");
@@ -1275,6 +1284,7 @@ function boot(){
     while(b&&b!==qres&&String(b.className||"").indexOf("qhit")<0)b=b.parentElement;
     if(!b||b===qres)return;
     var menu=document.getElementById("menu");if(menu)menu.open=false;
+    var hsx=document.getElementById("hsearch");if(hsx){hsx.classList.remove("on");var sbx=document.getElementById("sbtn");if(sbx)sbx.setAttribute("aria-expanded","false")}
     if(b.getAttribute("data-kind")==="player")openPlayer(b.getAttribute("data-id"));
     else openTeam(b.getAttribute("data-id"),b.getAttribute("data-abbr"));
   });
