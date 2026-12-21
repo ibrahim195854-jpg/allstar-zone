@@ -1259,6 +1259,7 @@ function boot(){
     else if(h==="statsSec")setView("stats");
     else if(h==="standSec")setView("standings");
     else if(h==="teamsSec")setView("teams");
+    else if(h==="champSec")setView("champions");
   });
   document.getElementById("confEast").onclick=function(){state.conf="east";renderStandings()};
   document.addEventListener("keydown",trapSheet);
