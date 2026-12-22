@@ -105,8 +105,14 @@
   </section>
 
   <section id="viewChampions" hidden aria-labelledby="hChampions">
-    <h2 class="vhead" id="hChampions" data-i18n="chHistory"></h2>
-    <div class="champwrap" id="champWrap" hidden></div>
+    <h2 class="vhead" id="hChampions" data-i18n="chTab"></h2>
+    <div class="chsrc" id="chSrc"></div>
+    <div class="modebar chmodebar" id="chModeBar">
+      <button data-chmode="rank" class="on" data-i18n="chTitles"></button>
+      <button data-chmode="seasons" data-i18n="chSeasons"></button>
+    </div>
+    <div class="chview" id="champRank"></div>
+    <div class="chview champwrap" id="champWrap" hidden></div>
   </section>
 
   <section id="viewStats" hidden aria-labelledby="statsTitle">
@@ -155,7 +161,7 @@ var S = {
   record:"Record", seed:"Conf. seed", streak:"Streak", last10:"Last 10",
   recent:"Recent results", next:"Next game", noRecent:"No results yet",
   chBox:"Championships", chTitles:"Titles", chRunner:"Runner-up", chConf:"Conference", chFinals:"Finals",
-  chHistory:"Champions by season", chSeason:"Season", chChamp:"Champion", chResult:"Result", chVs:"vs", chTab:"Champions", chSrc:"NBA champions list, 1946-47 to today",
+  chHistory:"Champions by season", chSeasons:"Seasons", chRankHead:"Most titles", chFinalsN:"{n} finals", chLastN:"last {s}", chShowAll:"Show all {n} teams", chShowTop:"Show top {n}", chNever:"{n} current teams have never won it", chSeason:"Season", chChamp:"Champion", chResult:"Result", chVs:"vs", chTab:"Champions", chSrc:"NBA champions list, 1946-47 to today",
   vs:"vs", home:"home", away:"away", w:"W", l:"L", gp:"games",
   season:"Season", rec:"Rec", loadingTeam:"Loading team…",
   nextUp:"Next up", noUpcoming:"No upcoming games found",
@@ -190,7 +196,7 @@ var DICTS = {
   record:"Bilanz", seed:"Setzplatz", streak:"Serie", last10:"Letzte 10",
   recent:"Letzte Ergebnisse", next:"Nächstes Spiel", noRecent:"Noch keine Ergebnisse",
   chBox:"Meisterschaften", chTitles:"Titel", chRunner:"Finalist", chConf:"Konferenz", chFinals:"Finals",
-  chHistory:"Meister nach Saison", chSeason:"Saison", chChamp:"Meister", chResult:"Ergebnis", chVs:"gegen", chTab:"Meister", chSrc:"NBA-Meisterliste, 1946/47 bis heute",
+  chHistory:"Meister nach Saison", chSeasons:"Saisons", chRankHead:"Meiste Titel", chFinalsN:"{n} Finals", chLastN:"zuletzt {s}", chShowAll:"Alle {n} Teams zeigen", chShowTop:"Top {n} zeigen", chNever:"{n} aktuelle Teams haben noch nie gewonnen", chSeason:"Saison", chChamp:"Meister", chResult:"Ergebnis", chVs:"gegen", chTab:"Meister", chSrc:"NBA-Meisterliste, 1946/47 bis heute",
   vs:"gegen", home:"heim", away:"auswärts", w:"S", l:"N", gp:"Spiele",
   season:"Saison", rec:"Bilanz", loadingTeam:"Team wird geladen…",
   nextUp:"Als Nächstes", noUpcoming:"Keine kommenden Spiele",
@@ -222,7 +228,7 @@ var DICTS = {
   record:"Bilan", seed:"Place", streak:"Série", last10:"10 derniers",
   recent:"Derniers résultats", next:"Prochain match", noRecent:"Pas encore de résultat",
   chBox:"Titres", chTitles:"Titres", chRunner:"Finaliste", chConf:"Conférence", chFinals:"Finales",
-  chHistory:"Champions par saison", chSeason:"Saison", chChamp:"Champion", chResult:"Résultat", chVs:"vs", chTab:"Champions", chSrc:"Liste des champions NBA, 1946-47 à aujourd\u2019hui",
+  chHistory:"Champions par saison", chSeasons:"Saisons", chRankHead:"Plus de titres", chFinalsN:"{n} finales", chLastN:"derni\u00e8re en {s}", chShowAll:"Afficher les {n} \u00e9quipes", chShowTop:"Afficher le top {n}", chNever:"{n} \u00e9quipes actuelles n\u2019ont jamais gagn\u00e9", chSeason:"Saison", chChamp:"Champion", chResult:"Résultat", chVs:"vs", chTab:"Champions", chSrc:"Liste des champions NBA, 1946-47 à aujourd\u2019hui",
   vs:"contre", home:"domicile", away:"extérieur", w:"V", l:"D", gp:"matchs",
   season:"Saison", rec:"Bilan", loadingTeam:"Chargement de l'équipe…",
   nextUp:"À suivre", noUpcoming:"Aucun match à venir",
@@ -254,7 +260,7 @@ var DICTS = {
   record:"Balance", seed:"Puesto", streak:"Racha", last10:"Últimos 10",
   recent:"Últimos resultados", next:"Próximo partido", noRecent:"Aún no hay resultados",
   chBox:"Títulos", chTitles:"Títulos", chRunner:"Subcampeón", chConf:"Conferencia", chFinals:"Finales",
-  chHistory:"Campeones por temporada", chSeason:"Temporada", chChamp:"Campeón", chResult:"Resultado", chVs:"vs", chTab:"Campeones", chSrc:"Lista de campeones de la NBA, 1946-47 hasta hoy",
+  chHistory:"Campeones por temporada", chSeasons:"Temporadas", chRankHead:"M\u00e1s t\u00edtulos", chFinalsN:"{n} finales", chLastN:"\u00faltima en {s}", chShowAll:"Mostrar los {n} equipos", chShowTop:"Mostrar el top {n}", chNever:"{n} equipos actuales nunca han ganado", chSeason:"Temporada", chChamp:"Campeón", chResult:"Resultado", chVs:"vs", chTab:"Campeones", chSrc:"Lista de campeones de la NBA, 1946-47 hasta hoy",
   vs:"vs", home:"local", away:"visitante", w:"G", l:"P", gp:"partidos",
   season:"Temporada", rec:"Balance", loadingTeam:"Cargando equipo…",
   nextUp:"A continuación", noUpcoming:"No hay próximos partidos",
@@ -402,6 +408,7 @@ function setLang(v){
       if(state.view==="standings")renderStandings();
       else if(state.view==="teams")renderTeams();
       else if(state.view==="stats")renderStats();
+      else if(state.view==="champions"){if(typeof renderChamps==="function")renderChamps()}
       else{renderStrip();renderGames();if(state.mode!=="day")renderSeason();}
       if(typeof refreshSheetLang==="function")refreshSheetLang();
     }

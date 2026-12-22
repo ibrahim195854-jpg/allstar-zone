@@ -1295,6 +1295,35 @@ html[data-theme="light"] .ahrow{background:rgba(255,255,255,.9)}
 /* championships box on a team sheet: another glass panel, same metrics as the rest */
 .chbox{margin:16px 0 6px;padding:12px 14px 13px;border:1px solid var(--glassLine);border-radius:14px;
   background:linear-gradient(180deg,var(--gradA),var(--gradB))}
+/* champions: two views, titles ranking and the season table */
+#viewChampions .chmodebar{display:flex;gap:4px;margin:0 0 12px;padding:4px;
+  border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#viewChampions .chmodebar button{flex:1 1 0;min-height:38px;border:0;background:none;color:var(--tx2);
+  font:inherit;font-size:12.5px;font-weight:600;border-radius:9px;padding:9px 10px;cursor:pointer}
+#viewChampions .chmodebar button.on{background:var(--card2);color:var(--tx)}
+.chview[hidden]{display:none}
+#champSeasons{margin-top:6px}
+.chrank{padding:12px 14px 6px;border:1px solid var(--glassLine);border-radius:14px;
+  background:linear-gradient(180deg,var(--gradA),var(--gradB))}
+.chrank .chbh{margin-bottom:4px}
+.chr{display:grid;grid-template-columns:22px 22px 1fr auto;align-items:center;gap:10px;
+  padding:8px 0;border-top:1px solid var(--w05);cursor:pointer}
+.chrank .chrl .chr:first-child{border-top:0}
+.chrk{font-size:11.5px;font-weight:700;color:var(--tx3);font-variant-numeric:tabular-nums;text-align:center}
+.chr .lgimg{width:20px;height:20px}
+.chrn{min-width:0;display:flex;flex-direction:column;gap:1px}
+.chrn1{font-size:13.5px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrn i{font-style:normal;font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrt{font-size:15px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums;min-width:20px;text-align:right}
+.chmore{width:100%;margin:6px 0 4px;padding:9px 0 8px;border:0;border-top:1px solid var(--w05);
+  background:none;color:var(--acc);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center}
+.chfoot{font-size:11.5px;color:var(--tx3);text-align:center;padding:0 0 6px}
+@media (min-width:820px){
+  #viewChampions .chmodebar{max-width:340px}
+  .chrl{column-count:2;column-gap:30px}
+  .chr{break-inside:avoid}
+  .chrn1{font-size:14px}
+}
 .chbh{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
 .chbrow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:9px}
 .chc{display:flex;flex-direction:column;gap:3px;min-width:0}

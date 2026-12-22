@@ -504,9 +504,64 @@ function renderChamps(){
       '</td><td class="rs">'+esc(g.res)+"</td></tr>";
   }).join("");
   el.hidden=false;
-  el.innerHTML='<div class="chsrc">'+esc(t("chSrc"))+"</div>"+
-    '<div class="chtblwrap"><table class="chtbl"><thead><tr><th>'+esc(t("chSeason"))+"</th><th>"+esc(t("chChamp"))+
+  var srcEl=document.getElementById("chSrc");if(srcEl)srcEl.textContent=t("chSrc");
+  el.innerHTML='<div class="chtblwrap"><table class="chtbl"><thead><tr><th>'+esc(t("chSeason"))+"</th><th>"+esc(t("chChamp"))+
     "</th><th>"+esc(t("chRunner"))+"</th><th>"+esc(t("chResult"))+"</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+  renderChampRank(c);
+  setChampMode(state.champMode||"rank");
+}
+/* teams ranked by titles, from the totals already baked into the snapshot */
+function champRankRows(c){
+  var st=(SNAPSHOT&&SNAPSHOT.standings)||{},abbrs=[],seen={},ids={};
+  ["east","west"].forEach(function(k){
+    (st[k]||[]).forEach(function(e){
+      if(!e||!e.abbr)return;
+      ids[e.abbr]=e.id;
+      if(!seen[e.abbr]){seen[e.abbr]=1;abbrs.push(e.abbr)}
+    });
+  });
+  var last={};
+  (c.seasons||[]).forEach(function(g){if(g&&g.c&&(!last[g.c]||g.s>last[g.c]))last[g.c]=g.s});
+  var rows=abbrs.map(function(a){
+    var r=(c.totals||{})[a]||{t:0,f:0};
+    return {abbr:a,id:ids[a]||"",t:r.t||0,f:r.f||0,last:last[a]||""};
+  }).filter(function(x){return x.t>0});
+  rows.sort(function(a,b){return b.t-a.t||b.f-a.f||(b.last>a.last?1:b.last<a.last?-1:0)||(a.abbr<b.abbr?-1:1)});
+  var rank=0,prev=null;
+  rows.forEach(function(x,i){if(prev===null||x.t!==prev){rank=i+1;prev=x.t}x.rank=rank});
+  return {rows:rows,total:abbrs.length};
+}
+function renderChampRank(c){
+  var el=document.getElementById("champRank");if(!el)return;
+  var d=champRankRows(c),rows=d.rows;
+  if(!rows.length){el.innerHTML="";el.hidden=true;return}
+  var TOP=10;
+  var rowHTML=function(x){
+    return '<div class="chr" data-team="'+esc(x.id)+'"><b class="chrk">'+x.rank+"</b>"+logoHTML(x.abbr)+
+      '<span class="chrn"><span class="chrn1">'+esc(teamName(x.abbr))+"</span><i>"+
+      esc(t("chFinalsN").replace("{n}",x.f))+(x.last?" \u00b7 "+esc(t("chLastN").replace("{s}",x.last)):"")+
+      '</i></span><b class="chrt">'+x.t+"</b></div>"};
+  el.hidden=false;
+  el.innerHTML='<div class="chrank"><div class="chbh">'+esc(t("chRankHead"))+"</div>"+
+    '<div class="chrl" id="chrList">'+rows.slice(0,TOP).map(rowHTML).join("")+"</div>"+
+    '<button class="chmore" id="chrMore">'+esc(t("chShowAll").replace("{n}",rows.length))+"</button>"+
+    '<div class="chfoot">'+esc(t("chNever").replace("{n}",d.total-rows.length))+"</div></div>";
+  var open=false;
+  document.getElementById("chrMore").onclick=function(){
+    open=!open;
+    document.getElementById("chrList").innerHTML=(open?rows:rows.slice(0,TOP)).map(rowHTML).join("");
+    this.textContent=t(open?"chShowTop":"chShowAll").replace("{n}",open?TOP:rows.length);
+  };
+}
+function setChampMode(m){
+  state.champMode=(m==="seasons")?"seasons":"rank";
+  var r=document.getElementById("champRank"),s2=document.getElementById("champWrap");
+  if(r)r.hidden=state.champMode!=="rank";
+  if(s2)s2.hidden=state.champMode!=="seasons";
+  var bar=document.getElementById("chModeBar");
+  if(bar)[].forEach.call(bar.querySelectorAll("button"),function(b){
+    var on=b.getAttribute("data-chmode")===state.champMode;
+    b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
 }
 function teamSheetHTML(abbr,id){
   var f=findTeam(id), e=f?f.team:null;
@@ -1229,6 +1284,8 @@ function boot(){
   document.getElementById("tabStats").onclick=function(){setView("stats")};
   document.getElementById("tabTeams").onclick=function(){setView("teams")};
   document.getElementById("tabChamp").onclick=function(){setView("champions")};
+  [].forEach.call(document.querySelectorAll("#chModeBar button"),function(b){
+    b.onclick=function(){setChampMode(b.getAttribute("data-chmode"))}});
   /* the phone caption line carries a second copy of the mode switch */
   var modeClick=function(e){
     var b=e.target.closest("[data-mode]");if(b)setMode(b.getAttribute("data-mode"));
