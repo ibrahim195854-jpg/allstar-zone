@@ -282,15 +282,60 @@ html[data-theme="light"] .shead{background:linear-gradient(180deg,#ffffff,#f3f5f
 .shead .sm{font-size:13.5px;color:var(--tx2);margin-top:3px}
 /* player headshots: a circular ESPN photo over the team logo, which stays underneath as the
    fallback whenever the image is missing or fails to load */
-.pav{position:relative;width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;display:flex;
+.pav{position:relative;width:64px;height:64px;flex:none;border-radius:50%;overflow:hidden;display:flex;
   align-items:center;justify-content:center;border:1px solid var(--line);
   background:radial-gradient(circle at 50% 32%,var(--w10),var(--w04) 72%)}
 .pav .pavfb{display:flex;align-items:center;justify-content:center}
 .pav .pavi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:1}
-.rrowp .pav{width:24px;height:24px;border:0;background:none}
-.rrowp .pav .pavfb .lgimg{width:16px;height:16px}
-.phead .pav{width:54px;height:54px}
-@media(min-width:760px){.phead .pav{width:64px;height:64px}}
+/* the few headshots the page already carries are a CSS background, so a failed CDN image
+   drops through to that photo first and to the team logo after it */
+.pav[class*="av-"]{background-size:cover;background-position:center top;background-repeat:no-repeat}
+.pav[class*="av-"] .pavfb{display:none}
+.rrowp .pav{width:32px;height:32px;border:0;background:none}
+.rrowp .pav .pavfb .lgimg{width:22px;height:22px}
+.phead .pav{width:72px;height:72px}
+@media(min-width:760px){.phead .pav{width:88px;height:88px}}
+/* player profile: the tabs, the last-10 bars, the compare picker and the phone handle */
+.pltabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--w04)}
+.pltabs button{flex:1 1 0;border:0;background:none;color:var(--tx2);font:inherit;font-size:12.5px;font-weight:700;
+  border-radius:9px;padding:9px 6px;min-height:38px;cursor:pointer}
+.pltabs button.on{background:var(--card2);color:var(--tx)}
+.plbars{display:flex;align-items:flex-end;gap:5px;height:70px;margin:6px 0 14px}
+.plbars span{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.plbars i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--acc);min-height:3px}
+.plbars b{font-size:9.5px;font-weight:700;color:var(--tx3);font-variant-numeric:tabular-nums}
+.cmpbtn{width:100%;margin:0 0 12px;padding:11px 0;border:1px solid var(--line2);border-radius:12px;
+  background:var(--card);color:var(--tx);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.cmppick{display:flex;gap:8px;margin:0 0 10px}
+.cmppick input{flex:1 1 auto;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--w04);color:var(--tx);font:inherit;font-size:13px}
+.cmpback{flex:none;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--w04);
+  color:var(--tx2);font:inherit;font-size:14px;cursor:pointer}
+.cmplist{max-height:44vh;overflow:auto;margin:0 0 12px}
+.cmplist button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;
+  color:var(--tx);font:inherit;padding:7px 2px;border-bottom:1px solid var(--w05);cursor:pointer}
+.cmplist .pav{width:32px;height:32px;border:0;background:none}
+.cmplist b{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmplist i{font-style:normal;font-size:11px;color:var(--tx3);margin-inline-start:auto;white-space:nowrap}
+.cmpgrid{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;gap:6px;padding:2px 0 10px}
+.cmpcol{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.cmpcol .pav{width:64px;height:64px}
+.cmpcol b{font-size:13px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cmpcol i{font-style:normal;font-size:11px;color:var(--tx3)}
+.cmpvs{font-size:11px;font-weight:800;color:var(--tx3);text-align:center}
+.cmprow{display:grid;grid-template-columns:1fr 92px 1fr;align-items:center;padding:8px 0;border-top:1px solid var(--w05)}
+.cmprow span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.cmprow span:first-child{text-align:right;color:var(--tx)}
+.cmprow span:last-child{text-align:left;color:var(--tx2)}
+.cmprow em{font-style:normal;font-size:10.5px;letter-spacing:.06em;color:var(--tx3);text-align:center}
+.cmpacts{display:flex;gap:8px;margin:10px 0 0}
+.cmpacts button{flex:1 1 0;padding:10px 0;border:1px solid var(--line2);border-radius:11px;background:var(--card);
+  color:var(--tx);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.pgrab{display:none}
+@media(max-width:759px){
+  body.plsheet .pgrab{display:flex;justify-content:center;padding:9px 0 3px;touch-action:none;cursor:grab}
+  body.plsheet .pgrab i{display:block;width:44px;height:4px;border-radius:99px;background:var(--line2)}
+}
 .xbtn{position:absolute;inset-inline-end:12px;top:12px;width:32px;height:32px;border-radius:9px;
   background:var(--w06);color:var(--tx2);font-size:17.5px;display:grid;place-items:center}
 .xbtn:hover{color:var(--tx)}

@@ -49,8 +49,9 @@ export function buildStatic(snapshot) {
      the team logo underneath is the fallback when the photo is missing or fails */
   const HS = (id, w) => 'https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/' +
     encodeURIComponent(String(id)) + '.png&w=' + w + '&h=' + w + '&scale=crop&cquality=80';
-  const av = (id, t, w) => `<span class="pav"><span class="pavfb"><span class="lgimg tl-${esc(t)}"></span></span>` +
-    `<img class="pavi" alt="" loading="lazy" decoding="async" src="${esc(avatars[String(id)] || HS(id, w || 128))}" onerror="this.remove()"></span>`;
+  const av = (id, t, w) => `<span class="pav${avatars[String(id)] ? ' av-' + esc(id) : ''}">` +
+    `<span class="pavfb"><span class="lgimg tl-${esc(t)}"></span></span>` +
+    `<img class="pavi" alt="" loading="lazy" decoding="async" src="${esc(HS(id, w || 200))}" onerror="this.remove()"></span>`;
   /* ---- player pages ---- */
   const players = snapshot.players || {};
   const pidx = {};
@@ -89,7 +90,7 @@ export function buildStatic(snapshot) {
       : `<div class="pempty">No ESPN stat line for this player yet this season.</div>`;
     return `<div class="psheet" id="p-${esc(id)}"><div class="pbar"><span class="ptitle">Player</span>` +
       `<a class="pclose" href="#p-none" aria-label="Close">\u2715</a></div>` +
-      `<div class="pinner"><div class="phead">${av(id, p.t, 128)}` +
+      `<div class="pinner"><div class="phead">${av(id, p.t, 200)}` +
       `<div><div class="pname">${esc(p.n)}</div><div class="pmeta">${esc(meta)}</div>` +
       (bio ? `<div class="pbio">${esc(bio)}</div>` : '') + `</div></div>` +
       (tiles ? `<div class="ptiles">${tiles}</div>` : '') + tbl +
@@ -529,7 +530,7 @@ export function buildStatic(snapshot) {
       let squad = '';
       if (roster && roster.players && roster.players.length) {
         squad = `<details class="tstats"><summary>Players</summary><div class="squad">` + roster.players.map(pl =>
-          `<div class="rrowp">${av(plId(e.abbr, pl.n), e.abbr, 64)}` +
+          `<div class="rrowp">${av(plId(e.abbr, pl.n), e.abbr, 128)}` +
           `<span class="rpn">${plk(e.abbr, pl.n)}</span>` +
           `<span class="rpp">${esc((pl.p ? pl.p : '') + (pl.j ? ' \u00b7 #' + pl.j : ''))}</span></div>`).join('') +
           `</div></details>`;
