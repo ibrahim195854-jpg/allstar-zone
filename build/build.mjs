@@ -161,14 +161,33 @@ const avCss = Object.keys(avJson).map(id => '.av-' + id + '{background-image:url
 tpl = tpl.replace('/*__LOGOS__*/', () => logoCss + '\n' + avCss);
 const staticHtml = buildStatic(snapshot);
 if (!tpl.includes('<!--__STATIC__-->')) throw new Error('static placeholder missing');
-const tplStatic = tpl.replace('<!--__STATIC__-->', () => staticHtml);
+const tplStatic = tpl.replace('<!--__STATIC__-->', () => '<!--SS-->' + staticHtml + '<!--SE-->');
 /* player tables are baked into the static document; drop them from the runtime JSON */
 const jsonSnap = JSON.parse(JSON.stringify(snapshot));
 Object.keys(jsonSnap.boxes || {}).forEach(k => { delete jsonSnap.boxes[k].pl; });
 const json = JSON.stringify(jsonSnap);
 if (!tpl.includes('/*__SNAPSHOT__*/null')) throw new Error('placeholder missing');
-const html = tplStatic.replace('/*__SNAPSHOT__*/null', () => json);
+/* the payload: its own file, named after this build so a cached copy can never be paired with a newer page */
+const STAMP = String(snapshot.generatedAt || Date.now()).replace(/[^0-9A-Za-z]/g, '');
+const PAYLOAD = 'data-' + STAMP + '.js';
+const OUTDIR = OUT.replace(/\/[^/]+$/, '');
+if (OUTDIR && OUTDIR !== OUT) {
+  for (const f of fs.readdirSync(OUTDIR)) {
+    if (/^data-[0-9A-Za-z]+\.js$/.test(f) && f !== PAYLOAD) fs.rmSync(OUTDIR + '/' + f);
+  }
+  fs.writeFileSync(OUTDIR + '/' + PAYLOAD, 'window.SNAPSHOT=' + json + ';\n');
+}
+/* the heavy static blocks are the no-JavaScript document: a browser with JS skips them and the app
+   draws the same content from the payload, so 78,000 dead nodes never get built */
+function wrapNoScript(h) {
+  const a = h.indexOf('<section class="sblock" id="seasonSec">');
+  const b = h.indexOf('<!--SE-->');
+  if (a < 0 || b < 0 || b < a) return h;
+  return h.slice(0, a) + '<noscript>' + h.slice(a, b) + '</noscript>' + h.slice(b);
+}
+const html = wrapNoScript(tplStatic.replace('/*__SNAPSHOT__*/null', () => 'null').replace('__PAYLOAD__', () => PAYLOAD));
 fs.writeFileSync(OUT, html);
+console.log('payload', PAYLOAD, fs.existsSync(OUTDIR + '/' + PAYLOAD) ? fs.statSync(OUTDIR + '/' + PAYLOAD).size : 'MISSING');
 console.log('season games', season.length, 'played', season.filter(g => g[1] === 2).length, 'upcoming', season.filter(g => g[1] !== 2).length);
 console.log('teams', Object.keys(teams).length, 'cairo days', Object.keys(days).map(k => k + ':' + days[k].length).join(' '),
   'east', snapshot.standings.east.length, 'west', snapshot.standings.west.length);
