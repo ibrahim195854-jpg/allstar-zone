@@ -592,7 +592,7 @@ function teamSheetHTML(abbr,id){
     body+='<details class="tstats" open><summary>'+esc(t("players"))+'</summary><div class="rlist">'+
       roster.players.map(function(pl){
         var meta=(pl.p?pl.p:"")+(pl.j?" \u00b7 #"+pl.j:"");
-        return '<div class="rrowp">'+logoHTML(rAb)+'<span class="rpn">'+plLink(rAb,pl.n)+injDot(pl.n,rAb,pl.id)+"</span>"+
+        return '<div class="rrowp">'+avatarHTML(pl.id||plIndex()[rAb+"|"+pl.n],rAb,64)+'<span class="rpn">'+plLink(rAb,pl.n)+injDot(pl.n,rAb,pl.id)+"</span>"+
           '<span class="rpp">'+esc(meta)+"</span></div>";
       }).join("")+"</div></details>";
   }
@@ -667,6 +667,18 @@ function openTeam(id,abbr){
   });
 }
 function pval(v){return (v==null||v===""||isNaN(Number(v)))?"\u2013":Number(v).toFixed(1)}
+/* ESPN serves a headshot at a fixed CDN path keyed by the player id the snapshot already
+   holds, so the page needs no new data source and no download step. The team logo sits
+   underneath and shows through whenever the image is missing or fails to load. */
+function headshotURL(id,w){
+  return "https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/"+encodeURIComponent(String(id))+
+    ".png&w="+w+"&h="+w+"&scale=crop&cquality=80";
+}
+function avatarHTML(id,ab,w){
+  var baked=(SNAPSHOT&&SNAPSHOT.avatars)||{}, src=baked[String(id)]||headshotURL(id,w||96);
+  return '<span class="pav"><span class="pavfb">'+logoHTML(ab)+'</span>'+
+    '<img class="pavi" alt="" loading="lazy" decoding="async" src="'+esc(src)+'" onerror="this.remove()"></span>';
+}
 function playerSheetHTML(id){
   var P=(SNAPSHOT&&SNAPSHOT.players)||{}, p=P[String(id)];
   var close='<button class="xbtn" id="closeSheet" aria-label="close">\u2715</button>';
@@ -675,7 +687,7 @@ function playerSheetHTML(id){
   var meta=[teamName(ab,true),p.p||"",p.j?"#"+p.j:""].filter(Boolean).join(" \u00b7 ");
   var bio=[p.h,p.w,p.age?t("ageLbl")+" "+p.age:"",(p.exp==="0"?t("rookie"):(p.exp?p.exp+" "+t("yrs"):"")),p.col]
     .filter(Boolean).join(" \u00b7 ");
-  var head='<div class="shead">'+logoHTML(ab)+'<div style="min-width:0">'+
+  var head='<div class="shead">'+avatarHTML(id,ab,96)+'<div style="min-width:0">'+
     '<div class="sn">'+esc(p.n)+'</div><div class="sm">'+esc(meta)+'</div>'+
     (bio?'<div class="pbio">'+esc(bio)+'</div>':'')+'</div>'+close+'</div>';
   if(p.gp==null)return head+'<div class="sbody"><div class="empty">'+esc(t("noStats"))+'</div></div>';

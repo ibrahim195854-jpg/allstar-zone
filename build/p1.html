@@ -280,6 +280,17 @@ html[data-theme="light"] .shead{background:linear-gradient(180deg,#ffffff,#f3f5f
 .shead img{width:46px;height:46px;flex:none}
 .shead .sn{font-weight:800;font-size:20px;line-height:1.2}
 .shead .sm{font-size:13.5px;color:var(--tx2);margin-top:3px}
+/* player headshots: a circular ESPN photo over the team logo, which stays underneath as the
+   fallback whenever the image is missing or fails to load */
+.pav{position:relative;width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;display:flex;
+  align-items:center;justify-content:center;border:1px solid var(--line);
+  background:radial-gradient(circle at 50% 32%,var(--w10),var(--w04) 72%)}
+.pav .pavfb{display:flex;align-items:center;justify-content:center}
+.pav .pavi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:1}
+.rrowp .pav{width:24px;height:24px;border:0;background:none}
+.rrowp .pav .pavfb .lgimg{width:16px;height:16px}
+.phead .pav{width:54px;height:54px}
+@media(min-width:760px){.phead .pav{width:64px;height:64px}}
 .xbtn{position:absolute;inset-inline-end:12px;top:12px;width:32px;height:32px;border-radius:9px;
   background:var(--w06);color:var(--tx2);font-size:17.5px;display:grid;place-items:center}
 .xbtn:hover{color:var(--tx)}
