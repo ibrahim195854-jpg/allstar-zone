@@ -710,59 +710,6 @@ function plSeasonHTML(p){
   if(tid)out+='<div class="nx">'+tlink(tid,ab,esc(teamName(ab,true)))+' \u203a</div>';
   return out;
 }
-/* the last ten games come from ESPN's game log, one request per player, only when the tab
-   is opened; the log is split into month blocks, each newest first, so the blocks are
-   concatenated in order and the first ten rows are the ten most recent games */
-function loadLast10(id){
-  var c=plData(id);
-  if(c.l10Busy)return;
-  c.l10Busy=true;
-  fetch("https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/"+encodeURIComponent(String(id))+"/gamelog",{cache:"no-store"})
-    .then(function(r){return r.ok?r.json():null})
-    .then(function(d){c.l10=parseLast10(d)})
-    .catch(function(){c.l10err=1})
-    .then(function(){
-      c.l10Busy=false;
-      if(state.player===String(id)&&state.plTab==="l10")plRender();
-    });
-}
-function parseLast10(d){
-  if(!d)return "none";
-  var types=d.seasonTypes||[], st=null;
-  for(var i=0;i<types.length;i++){if(/Regular/i.test(types[i].displayName||"")){st=types[i];break}}
-  if(!st)st=types[0];
-  if(!st)return "none";
-  var rows=[];
-  (st.categories||[]).forEach(function(c){(c.events||[]).forEach(function(e){rows.push(e)})});
-  if(!rows.length)return "none";
-  var evs=d.events||{};
-  var games=rows.slice(0,10).map(function(r){
-    var m=evs[String(r.eventId)]||{}, s=r.stats||[];
-    return {date:m.gameDate||"", opp:(m.opponent&&m.opponent.abbreviation)||"", res:m.gameResult||"",
-            pts:numOf(s[13]), reb:numOf(s[7]), ast:numOf(s[8]), stl:numOf(s[10]), blk:numOf(s[9]), min:numOf(s[0])};
-  });
-  var n=games.length, sum=function(k){return games.reduce(function(a,g){return a+g[k]},0)};
-  return {games:games, avg:{n:n, pts:sum("pts")/n, reb:sum("reb")/n, ast:sum("ast")/n, stl:sum("stl")/n, blk:sum("blk")/n,
-    w:games.filter(function(g){return g.res==="W"}).length, l:games.filter(function(g){return g.res==="L"}).length}};
-}
-function plLast10HTML(id){
-  var c=plData(id);
-  if(c.l10===undefined){
-    if(c.l10err)return '<div class="empty">'+esc(t("err"))+'</div>';
-    loadLast10(id);
-    return '<div class="pnote">'+esc(t("loading"))+'</div>';
-  }
-  if(c.l10==="none")return '<div class="empty">'+esc(t("plNoData"))+'</div>';
-  var a=c.l10.avg, g=c.l10.games, mx=1;
-  g.forEach(function(x){if(x.pts>mx)mx=x.pts});
-  var out='<div class="pnote">'+esc(t("plL10Note"))+' \u00b7 '+a.w+'-'+a.l+'</div>'+
-    plTiles([["hdPpg",pval(a.pts)],["hdRpg",pval(a.reb)],["hdApg",pval(a.ast)],
-             ["hdSpg",pval(a.stl)],["hdBpg",pval(a.blk)],["hdGp",a.n]]);
-  out+='<div class="plbars">'+g.slice().reverse().map(function(x){
-    return '<span><i style="height:'+Math.max(4,Math.round(x.pts/mx*100))+'%"></i><b>'+Math.round(x.pts)+'</b></span>';
-  }).join("")+'</div>';
-  return out;
-}
 /* career splits: ESPN's athlete stats endpoint returns one averages block per season, so the
    career line is those seasons weighted by games played; nothing is stored in the page */
 function loadCareer(id){
@@ -883,7 +830,7 @@ function plCompareHTML(id,other){
 }
 function plTabsHTML(){
   var cur=state.plTab||"season";
-  var items=[["season",t("season")],["l10",t("last10")],["career",t("plCareer")]];
+  var items=[["season",t("season")],["career",t("plCareer")]];
   return '<div class="pltabs" role="tablist">'+items.map(function(it){
     var on=cur===it[0];
     return '<button role="tab" aria-selected="'+(on?"true":"false")+'" class="'+(on?"on":"")+'" data-pltab="'+it[0]+'">'+esc(it[1])+'</button>';
@@ -891,7 +838,6 @@ function plTabsHTML(){
 }
 function plTabHTML(id,p){
   var tab=state.plTab||"season";
-  if(tab==="l10")return plLast10HTML(id);
   if(tab==="career")return plCareerHTML(id);
   return plSeasonHTML(p);
 }
