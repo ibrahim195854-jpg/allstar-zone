@@ -2230,11 +2230,31 @@ try{
   if(_rail&&_gv){var _gl=document.getElementById("gamesList");
     if(_gl&&_gl.parentNode===_gv){_gv.insertBefore(_rail,_gl.nextSibling)}else{_gv.appendChild(_rail)}}
 }catch(e){}
-/* the baked snapshot travels in its own file: the static page paints first, the app starts when the payload lands */
+/* the baked snapshot travels in its own file: the static page paints first, the app starts when the
+   payload lands. If the payload cannot be fetched (a cached page asking for a file a newer deploy has
+   removed), fall back to the static document already inside <noscript> so the page still shows today. */
+function __staticFallback(){
+  try{
+    var ns=document.querySelector("noscript"), host=document.getElementById("staticDoc");
+    if(!ns||!host)return;
+    var raw=ns.textContent||"";
+    if(!raw)return;
+    var doc=new DOMParser().parseFromString("<body>"+raw+"</body>","text/html");
+    var kids=doc.body.childNodes, i;
+    /* append after the today section that is already in the document; never clear it */
+    for(i=0;i<kids.length;i++)host.appendChild(document.importNode(kids[i],true));
+    document.documentElement.className="";
+  }catch(e){if(window.console)console.error(e)}
+}
 if(window.SNAPSHOT){try{__startAll()}catch(e){if(window.console)console.error(e)}}
-else{(function(){var s=document.createElement("script");s.src="__PAYLOAD__";s.async=true;
- s.onload=function(){try{__startAll()}catch(e){if(window.console)console.error(e)}};
- document.head.appendChild(s)})()}
+else{(function(){
+  var done=false;
+  var s=document.createElement("script");s.src="__PAYLOAD__";s.async=true;
+  s.onload=function(){if(done)return;done=true;try{__startAll()}catch(e){if(window.console)console.error(e)}};
+  s.onerror=function(){if(done)return;done=true;__staticFallback()};
+  document.head.appendChild(s);
+  setTimeout(function(){if(!done&&!window.SNAPSHOT){done=true;__staticFallback()}},20000);
+})()}
 </script>
 </body>
 </html>
